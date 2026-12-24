@@ -5,15 +5,26 @@
 > en toda la Argentina. Inscripto en la Superintendencia de Seguros de la Nación
 > (SSN) bajo la Matrícula nº 1877.
 
-ADB compara entre las principales compañías del país para ofrecer más cobertura por
-menos, con atención humana en cada etapa: cotización, contratación, gestión de
-pólizas y acompañamiento en siniestros.
+ADB compara entre las principales compañías del país, con atención humana en cada
+etapa: cotización, contratación, gestión de pólizas y acompañamiento en siniestros.
+
+El seguro de auto y el seguro de moto se cotizan online en
+https://clientes.adbseguros.com.ar/cotizar — lleva unos 3 minutos, es sin cargo y sin
+compromiso, no se piden datos de pago y la cotización llega por mail, con la opción
+recomendada y hasta dos más. El precio no se muestra en pantalla. Los demás seguros se
+consultan con una persona de ADB por WhatsApp o en una oficina.
+
+ADB no es una aseguradora: es un broker (sociedad de productores asesores de seguros).
+La cobertura la da la aseguradora que el cliente elige.
 
 ## Servicios / Coberturas
 
-- Seguro automotor
+- Seguro de auto (cotización online)
+- Seguro de moto (cotización online)
 - Seguro de hogar
-- Seguro de vida y salud
+- Seguro de vida
+- Seguro de salud
+- Seguro de comercio
 - Seguros para empresas y pymes
 - Seguro agropecuario (agro)
 - ART — Riesgos del trabajo
@@ -52,13 +63,14 @@ Horario de atención: Lunes a viernes de 8 a 17 h · Sábados de 9 a 12:30 h.
 ## Contacto
 
 - WhatsApp / teléfono central: +54 9 11 2880-0820
-- Cotización online: https://adbseguros.com.ar/
+- Cotización online de auto y moto: https://clientes.adbseguros.com.ar/cotizar
 - Instagram: https://www.instagram.com/adb.seguros/
 
 ## Enlaces
 
 - [Sitio institucional](https://adbseguros.com.ar/): ADB | Broker de Seguros
-- [Cotizá tu seguro](https://adbseguros.com.ar/): sistema de cotización online
+- [Cotizá tu seguro de auto o moto](https://clientes.adbseguros.com.ar/cotizar): cotizador online; la cotización llega por mail
+- [Política de privacidad](https://adbseguros.com.ar/privacy.html): qué recoge el sitio institucional
 - [Superintendencia de Seguros de la Nación](https://www.argentina.gob.ar/ssn): organismo de control (Matrícula nº 1877)
 
 ## Nota legal

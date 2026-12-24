@@ -15,23 +15,20 @@
      arrives through a pull request; this does not. Whoever holds container access holds publish
      rights over this domain. Debt D10.
 
-     THE CONTAINER ID IS IN FOUR PLACES — config.js and the three documents — because the markup
-     still does not read from the module (debt D2). Four copies, and check-config reports three of
-     them, which is correct and is the finding rather than a defect in the check.
+     THE CONTAINER IS LOADED BY analytics.js FROM config.js, as of 2026-12-24. The inline snippet
+     that carried the id as a literal is gone from the three documents; the id now lives in
+     config.js and, because a browser with no scripting cannot read a module, in each document's
+     noscript fallback — the one literal check-config allows by name.
 
      WHY THE noscript IS AT THE START OF THE CONTENT AND NOT AFTER <body>: this document has no
      <body> tag. The markup is hand-written and goes straight from the head into the page, so the
      tag Google's instructions anchor to does not exist. The parser opens the element implicitly
      at the first content node, which is where the fragment below sits. -->
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-M67M4S9B');</script>
-<!-- End Google Tag Manager -->
+<script defer src="/config.js?v=2"></script>
+<script defer src="/analytics.js?v=2"></script>
+<script defer src="/site.js?v=2"></script>
 <title>Política de Privacidad — ADB | Broker de Seguros</title>
-<meta name="description" content="Qué datos personales recoge este sitio, qué ocurre cuando usás un botón de WhatsApp, cuánto se conservan y cómo ejercer tus derechos. ADB Broker S.A., Matrícula SSN nº 1877.">
+<meta name="description" content="Qué datos personales recoge este sitio, qué ocurre cuando vas al cotizador o usás un botón de WhatsApp, cuánto se conservan y cómo ejercer tus derechos. ADB Broker S.A., Matrícula SSN nº 1877.">
 <link rel="canonical" href="https://adbseguros.com.ar/privacy.html">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0f2444">
@@ -110,9 +107,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <main id="contenido">
 
     <h1>Política de Privacidad</h1>
-    <p class="lede">Qué datos personales recoge este sitio, qué pasa cuando usás un botón de WhatsApp,
-      cuánto se conservan y cómo ejercer tus derechos.</p>
-    <p class="updated">Última actualización: 13 de agosto de 2026.</p>
+    <p class="lede">Qué datos personales recoge este sitio, qué pasa cuando vas al cotizador online o
+      usás un botón de WhatsApp, cuánto se conservan y cómo ejercer tus derechos.</p>
+    <p class="updated">Última actualización: 24 de diciembre de 2026.</p>
 
     <h2>1. Quién es responsable</h2>
     <div class="card">
@@ -122,7 +119,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         Superintendencia de Seguros de la Nación bajo la Matrícula nº 1877.<br>
         Casa central: Tres Arroyos, provincia de Buenos Aires, Argentina.</p>
       <p>Contacto para cuestiones de datos personales:
-        <a href="mailto:info@adbseguros.com.ar">info@adbseguros.com.ar</a></p> <!-- check-config: allow — the mailbox literal belongs in config.js and the markup should carry a key, but site.js is not wired yet (debt D1). A privacy statement that cannot be acted on is not a privacy statement, so this one line is allowed by name and moves into the module with D1. -->
+        <a data-mailbox>info@adbseguros.com.ar</a></p>
     </div>
 
     <h2>2. Qué recoge este sitio</h2>
@@ -138,6 +135,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <ul>
       <li>Las páginas que abrís, cuánto tiempo permanecés, hasta dónde bajás y los clics en enlaces
         que llevan fuera del sitio.</li>
+      <li>Desde el 24 de diciembre de 2026, <b>en qué botón hiciste clic</b> para ir al cotizador
+        o para abrir WhatsApp (por ejemplo, el de la portada o el de una tarjeta), y si elegiste
+        una oficina, cuál. No incluye ningún dato tuyo: es el nombre del botón.</li>
       <li>Datos técnicos: tipo de dispositivo, sistema operativo, navegador, idioma, resolución de
         pantalla y el sitio desde el que llegaste.</li>
       <li>Tu dirección IP, con la que se deduce el país y la ciudad aproximada.</li>
@@ -182,16 +182,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       oficial de inhabilitación</a>. <b>El sitio funciona exactamente igual</b>: no hay ninguna
       función que dependa de la medición.</p>
 
-    <h2>3. Qué pasa cuando usás un botón de WhatsApp</h2>
-    <p>Ahí sí hay datos personales, y no deja de haberlos porque no exista un formulario. Los botones
-      del sitio abren WhatsApp con un mensaje ya escrito que <b>vos enviás desde tu propia cuenta</b>
+    <h2>3. Qué pasa cuando salís de este sitio para cotizar o consultar</h2>
+    <p>Este sitio no te pide datos, pero sus botones te llevan a dos lugares donde sí se piden.
+      Conviene saber cuál es cuál.</p>
+
+    <h3>El cotizador online (seguro de auto y de moto)</h3>
+    <p>Los botones «Cotizá online» te llevan a
+      <a href="https://clientes.adbseguros.com.ar/cotizar">clientes.adbseguros.com.ar/cotizar</a>,
+      el cotizador de ADB. Es otra aplicación, con su propio formulario, y <b>los datos que cargás
+      ahí no pasan por este sitio</b>: los recibe y los guarda el cotizador. Qué pide, para qué lo
+      usa, con quién lo comparte y cuánto lo conserva está en el
+      <a href="https://clientes.adbseguros.com.ar/cotizar/privacidad">aviso de privacidad del
+      cotizador</a>, que es el documento que rige ese tratamiento. El responsable es el mismo: ADB.</p>
+    <p>Lo único que este sitio le pasa al cotizador viaja en la dirección del enlace: que llegaste
+      desde este sitio y desde qué botón. No lleva tu nombre ni ningún dato que te identifique.</p>
+
+    <h3>Los botones de WhatsApp (los demás seguros)</h3>
+    <p>Ahí sí hay datos personales, y no deja de haberlos porque no exista un formulario. Esos
+      botones abren WhatsApp con un mensaje ya escrito que <b>vos enviás desde tu propia cuenta</b>
       al número de ADB. Ese mensaje incluye una lista de datos que te pedimos completar, distinta
       según la cobertura:</p>
 
     <dl>
-      <dt>Automotor</dt>
-      <dd>Nombre, DNI, patente, año, marca y modelo, si tiene GNC, uso del vehículo.</dd>
-
       <dt>Hogar</dt>
       <dd>Nombre y apellido, DNI, dirección y código postal del inmueble, superficie, tipo de
         vivienda y uso.</dd>
@@ -203,9 +215,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <dd>Razón social, CUIT, actividad principal, cantidad de empleados, masa salarial aproximada y
         dirección del establecimiento. Son datos de la empresa, no de una persona.</dd>
 
-      <dt>Salud, Comercio, Agro, Empresas y contacto con una oficina</dt>
+      <dt>Salud, Comercio, Agro, Empresas, la consulta general y el contacto con una oficina</dt>
       <dd>No piden ningún dato: solo abren la conversación.</dd>
     </dl>
+    <p><b>Hasta el 24 de diciembre de 2026 había además un mensaje de Automotor</b> que pedía
+      nombre, DNI, patente y datos del vehículo. Se eliminó: el seguro de auto y el de moto se
+      cotizan ahora en el cotizador online.</p>
 
     <h3>Para qué los usamos</h3>
     <p>Únicamente para cotizar la cobertura que pediste y asesorarte sobre ella. No se usan para
@@ -229,6 +244,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ningún otro sistema, base de datos ni planilla. Se conservan mientras dure la relación
         comercial, y luego durante los plazos que exija la normativa aplicable a la actividad
         aseguradora.</p>
+      <p>Los pedidos de cotización que cargás en el cotizador online <b>se guardan en el
+        cotizador</b>, no en este sitio. Sus plazos están en el
+        <a href="https://clientes.adbseguros.com.ar/cotizar/privacidad">aviso de privacidad del
+        cotizador</a>.</p>
     </div>
 
     <h2>5. Terceros que el sitio contacta al cargar</h2>
@@ -257,7 +276,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>6. Tus derechos</h2>
     <p>Podés solicitar el acceso, la rectificación, la actualización o la supresión de tus datos
       personales escribiendo a
-      <a href="mailto:info@adbseguros.com.ar">info@adbseguros.com.ar</a><!-- check-config: allow — same single mailbox as section 1; the exemption is per-line, so it is repeated here rather than assumed. -->,
+      <a data-mailbox>info@adbseguros.com.ar</a>,
       indicando tu nombre y una forma de contacto.</p>
 
     <div class="card">
@@ -271,7 +290,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <h2>7. Alcance de esta política</h2>
-    <p>Esta política cubre <b>este sitio web</b> y las consultas que se originan en él. La relación
+    <p>Esta política cubre <b>este sitio web</b> y las consultas por WhatsApp que se originan en él.
+      El cotizador online tiene su propio aviso de privacidad y sus propios términos. La relación
       comercial posterior —una póliza, un siniestro, una renovación— implica el tratamiento de otros
       datos, regido por la documentación contractual correspondiente y por la normativa de la
       Superintendencia de Seguros de la Nación.</p>
