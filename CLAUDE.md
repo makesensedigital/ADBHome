@@ -29,6 +29,9 @@ adding to the allowlist, not by raising a baseline, not by a blanket suppression
 would be a claim this repository has not earned. Lower a baseline entry only with
 `node scripts/ratchet.mjs --update`, in the same commit as the fix.
 
-**`config.js` describes the page; it does not drive it yet.** Every external identifier is still a
-literal in `index.html`. Wiring the markup to the module is real work with a real diff — see debt
-#2 — not something to do as a side effect of another change.
+**`config.js` drives the conversion controls, and only those.** Since 2026-12-24 `site.js` builds
+every messaging and quoter destination from it and `analytics.js` loads the tag container from
+it; the markup carries a key. What is still a literal is listed at the top of `config.js`, and
+the quoter's address is one **on purpose** — debt D12. The business facts are a different
+matter and are still three unlinked copies (debt D3): do not wire those as a side effect of
+another change.

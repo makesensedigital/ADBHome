@@ -10,17 +10,23 @@
 // not belong in a static site at all (§26; §4 is sharpened here, not relaxed).
 //
 // ---------------------------------------------------------------------------------------------
-// STATUS: ADOPTION, 2026-08-11. THIS FILE DECLARES REALITY — IT DOES NOT YET DRIVE THE PAGE.
+// STATUS: WIRED, 2026-12-24. THIS FILE NOW DRIVES THE PAGE.
 //
-// This repository adopted the standard on a site that was already in production. Step 1 of the
-// `adopt-an-existing-repository` skill brings in the rules WITHOUT touching code, so `index.html`
-// does not load this module yet and still carries every identifier as a literal. That is not an
-// oversight and it is not hidden: the gate counts each occurrence and `.gate-baseline.json`
-// carries them, so the count can only go down. See `docs/adoption.md`.
+// From adoption (2026-08-11) until this date the module only DECLARED what the page did: the
+// markup did not load it and carried every identifier as a literal, fourteen of them the same
+// messaging number. Debt D1 said to wire all of them the next time a conversion control changed,
+// and moving the primary conversion for auto and moto to the quoter was that change.
 //
-// The values below are therefore a RECORD of what the page currently does, written once so that
-// the wiring, when it is funded, has a single source to point at. Every value here was read out
-// of the published page — none of it was invented.
+// What reads this file now:
+//   analytics.js — loads the tag container from `tagContainerId` and exposes the event API.
+//   site.js      — builds every messaging destination from `messagingNumber` + `messages`,
+//                  every quoter destination from `quoter`, and the mailbox link.
+//
+// WHAT IS STILL A LITERAL, named so it is not mistaken for an oversight:
+//   · the quoter URL, as the served `href` of each quoter control (debt D12 — it has to be in
+//     the markup a crawler reads, and site.js overwrites it from here when scripting runs);
+//   · the container id in each document's noscript fallback (allowed by check-config, by name);
+//   · the business facts in the JSON-LD graph, the map list and llms.txt (debt D3, untouched).
 // ---------------------------------------------------------------------------------------------
 
 (function (root) {
@@ -53,19 +59,24 @@
     // the event it emits and the text it composes cannot drift apart. The composed text is the
     // ENTIRE context the business receives (§26).
     //
-    // READ THE FOUR MARKED `personal_data: true` TEMPLATES BEFORE EDITING ANY OF THEM. They ask a
-    // stranger for a national identity number, a date of birth, a vehicle registration and
-    // payroll figures. They asked for a smoking status too, until 2026-08-12 — see `vida`.
+    // READ THE THREE MARKED `personal_data: true` TEMPLATES BEFORE EDITING ANY OF THEM. They ask a
+    // stranger for a national identity number, a date of birth and payroll figures. They asked
+    // for a smoking status too, until 2026-08-12 — see `vida`.
     // §26: the obligation to disclose what is collected does not change because the collection
     // moved into a chat. That obligation is met as of 2026-08-12 — privacy.html lists these
     // templates field by field and is linked from the footer (fix-now F1, closed). Adding a
     // field here without adding it there re-opens it.
+    //
+    // THERE IS NO `auto` TEMPLATE ANY MORE, removed 2026-12-24. It asked for a national identity
+    // number and a vehicle registration over chat. Auto and moto are now quoted in the quoter,
+    // which collects those fields in a system the business controls and under its own privacy
+    // notice, so the site stopped soliciting them through messaging. A visitor who would rather
+    // talk to a person about a car gets `generic`, which asks for nothing.
+    //
+    // THE KEY IS WHAT THE MARKUP CARRIES: `data-messaging="hogar"`. site.js reads the template
+    // registered against it and builds the destination; the page holds no number and no text.
     messages: {
       generic: "Hola ADB, quiero cotizar un seguro. ¿Me asesoran?",
-      // personal_data: true
-      auto:
-        "Hola ADB, soy [tu nombre] y quiero cotizar mi Auto.\nMis datos:\n- DNI:\n- Patente:\n" +
-        "- Año, marca y modelo:\n- Tiene GNC?:\n- Uso (particular/comercial):",
       // personal_data: true
       hogar:
         "Hola ADB, quiero cotizar mi Hogar. Te paso mis datos:\n- Nombre y apellido:\n- DNI:\n" +
@@ -91,6 +102,29 @@
         "- Masa salarial aproximada mensual:\n- Direccion del establecimiento:",
       // Composed at runtime with the office name appended.
       oficina: "Hola ADB, quiero comunicarme con la oficina de {office}. ¿Me asesoran?",
+    },
+
+    // -------------------------------------------------------------------- the quoter
+    // DECIDED 2026-12-23 by Juan Torresel ("D1 - A"): the primary conversion for auto and moto is
+    // the online quoter; messaging stays for the other seven lines and for anyone who prefers a
+    // person. This closed open definition #7 by its first remedy — the destination was built.
+    //
+    // THE QUOTER IS NOT THIS REPOSITORY. It is a separate application on a subdomain of the same
+    // registrable domain, maintained by another team, with its own terms and its own privacy
+    // notice. This site links to it; it does not embed it, copy its form, or receive anything
+    // back from it. That is also why the scope test still holds: no backend here, no session.
+    //
+    // `url` HAS NO TRAILING SLASH, deliberately: the slashed form answers with a redirect.
+    //
+    // `campaign` IS WHAT THE QUOTER TEAM ASKED FOR (issue #4 of this repository). Their own
+    // server-side funnel board reads these three tags, so a quote request can be attributed to
+    // this site without any third-party tag inside the quoter. site.js adds `utm_content` with
+    // the control's key, which says WHICH control; it carries nothing about the visitor.
+    quoter: {
+      url: "https://clientes.adbseguros.com.ar/cotizar",
+      campaign: { utm_source: "home", utm_medium: "web", utm_campaign: "cotizador" },
+      privacyUrl: "https://clientes.adbseguros.com.ar/cotizar/privacidad",
+      termsUrl: "https://clientes.adbseguros.com.ar/cotizar/terminos",
     },
 
     // -------------------------------------------------------------------- measurement
@@ -153,11 +187,39 @@
                                       // recording cannot capture anything a visitor typed.
       },
 
-      // WHAT THIS SITE CANNOT MEASURE, stated rather than left implied: every conversion ends in
-      // WhatsApp, off this domain. The site observes THE DEPARTURE and nothing after it. Whatever
-      // the other team names that click, it is an INTENT and never a primary conversion — nobody
-      // can tell from here whether the enquiry was ever answered.
+      // WHAT THIS SITE CANNOT MEASURE, stated rather than left implied: every conversion ends off
+      // this document — in the quoter, or in WhatsApp. The site observes THE DEPARTURE and
+      // nothing after it. Both are INTENTS and neither is a primary conversion: nobody can tell
+      // from here whether a quote was requested or an enquiry answered.
+      //
+      // WHAT CHANGED 2026-12-24, and it is the half that matters: the outcome is now observable
+      // SOMEWHERE. A quote request is recorded by the quoter's own server-side funnel board,
+      // attributed through `quoter.campaign`. That is where the primary conversion is read — not
+      // in this site's analytics, which still sees a click and nothing else.
       conversionsAreObservable: false,
+
+      // THE MEASUREMENT CONTRACT — written before the code that emits it (§26), and deliberately
+      // two rows long. Every property is here because the stated question depends on it.
+      //
+      // Until this date the site emitted no event of its own: closed definition #1 said an
+      // explicit taxonomy would start to earn its keep "when the WhatsApp handoff is replaced by
+      // anything completing on this domain". The quoter is that.
+      //
+      // DELIVERED IS NOT RECORDED. analytics.js pushes these to the data layer. Whether anything
+      // receives them is decided in the tag container, which another team configures — until a
+      // trigger exists there, they are pushed and recorded nowhere. Open definition #14.
+      events: {
+        quote_start_intent: {
+          type: "intent",
+          properties: ["event_label"],
+          answers: "Which control sends people to the quoter?",
+        },
+        messaging_intent: {
+          type: "intent",
+          properties: ["event_label", "office"],
+          answers: "Which control, and which office, sends people to messaging?",
+        },
+      },
     },
 
     // -------------------------------------------------------------------- consent
@@ -215,7 +277,8 @@
     // -------------------------------------------------------------------- conversion receiver
     // `endpoint: null` is the correct answer here and not a gap: the site presents NO form, which
     // is exactly what §26 prescribes when nothing persists what a control collects. Every
-    // conversion path is a messaging handoff.
+    // conversion path is a handoff: to the quoter for auto and moto — a system the business
+    // controls, which writes its own record — and to messaging for everything else.
     //
     // What is missing is the other half of the same rule — a named person who answers one. Open
     // definition #4.
@@ -253,11 +316,13 @@
     allowedOriginsOnFirstRender: ["https://www.googletagmanager.com"],
 
     // -------------------------------------------------------------------- assets
-    // No build means no content-addressed filenames, so cache invalidation is manual. Nothing is
-    // versioned with `?v=` yet, because every style and script is inline in `index.html` and the
-    // only external assets are images the markup references by bare path. This value starts at 1
-    // and becomes load-bearing the moment a stylesheet or script is extracted — which is debt #2.
-    assetVersion: 1,
+    // No build means no content-addressed filenames, so cache invalidation is manual. This value
+    // became load-bearing on 2026-12-24, when config.js, analytics.js and site.js started being
+    // loaded by the three documents with `?v=`. BUMP IT, AND EVERY `?v=` WITH IT, ON ANY CHANGE
+    // TO ONE OF THOSE THREE FILES — check-config fails when they disagree, and it is the only
+    // thing between a returning visitor and a cached script running against new markup.
+    // The styles are still inline in each document (debt D2), so they need no version.
+    assetVersion: 2,
 
     // -------------------------------------------------------------------- where each control lives
     //
