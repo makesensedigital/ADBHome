@@ -298,8 +298,10 @@
     // That is what check-assets asks for — "add it to the allowlist if that is a deliberate
     // decision".
     //
-    // unpkg.com and basemaps.cartocdn.com are NOT here, and that is not an oversight. Nobody ever
-    // decided the map library should come from a third-party CDN; it just ended up that way.
+    // unpkg.com and wms.ign.gob.ar are NOT here, and that is not an oversight. Nobody ever
+    // decided the map library should come from a third-party CDN; it just ended up that way. The
+    // TILE origin was decided (2026-12-25, Juan Torresel, "D7 - B"), but it is contacted from
+    // script after load, where check-assets cannot see it, so listing it here would measure nothing.
     // Adding them so the gate reads clean would turn a finding into a silence, which is the move
     // that starts a gate lying. They stay visible and in the baseline until the owner chooses
     // between self-hosting the library and a click-to-load placeholder. Debt D4 — the measurement

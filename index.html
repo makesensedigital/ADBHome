@@ -439,16 +439,17 @@
 
   /* leaflet chrome, ajustado a la paleta */
   .leaflet-container { font:inherit; background:#0a1220; outline:none; }
-  /* contrast<1 levanta los negros del tile antes de escalarlos: sin esto el mapa queda plano */
-  .leaflet-tile-pane { filter:contrast(.78) brightness(1.7) saturate(.9); }
+  /* The provider's dark style is black land on near-black sea: lift it and tint it towards the
+     navy of this section. Only the tiles are filtered; markers and popups are other panes. */
+  .leaflet-tile-pane { filter:contrast(.85) brightness(.85) sepia(1) hue-rotate(178deg) saturate(1.5); }
   .leaflet-bar a, .leaflet-bar a:hover {
     background:rgba(15,36,68,.92); color:#e4eaf5; border-bottom-color:rgba(255,255,255,.14);
     backdrop-filter:blur(6px); }
   .leaflet-bar a:hover { background:rgba(27,60,110,.95); }
   .leaflet-bar { border:1px solid rgba(255,255,255,.16); box-shadow:0 6px 18px rgba(0,0,0,.4); }
-  .leaflet-control-attribution {
+  .leaflet-container .leaflet-control-attribution {
     background:rgba(10,18,32,.78); color:#7f8ea9; font-size:.66rem; padding:2px 7px; }
-  .leaflet-control-attribution a { color:#9fb2d4; }
+  .leaflet-container .leaflet-control-attribution a { color:#9fb2d4; }
 
   .mk { border-radius:50%; box-sizing:border-box; border:2px solid #0a1220;
     background:#ff8f84; box-shadow:0 0 0 0 rgba(255,143,132,.5);
@@ -929,7 +930,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="sec-head reveal">
       <span class="eyebrow">Presencia territorial</span>
       <h2>Cerca tuyo, en toda la Argentina</h2>
-      <p>Si pasa algo, te atiende una persona de tu ciudad. Red de 16 oficinas, con foco en el interior y la Patagonia.</p>
+      <p>Si pasa algo, te atiende una persona, no un contestador. Red de 16 oficinas, con foco en el interior y la Patagonia.</p>
     </div>
     <div class="presence-stats-row reveal">
       <div class="ps"><div class="n"><span>+</span>14.500 M</div><div class="l">De prima anual gestionada</div></div>
@@ -1288,11 +1289,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       attributionControl: true
     });
 
-    // variante sin rótulos: mapa más limpio y evita la toponimia en inglés de OSM
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
+    // Argenmap, the official base map of the Instituto Geografico Nacional, since 2026-12-25. The
+    // previous provider stopped serving without an API key and the map had been drawn over its
+    // error tiles. DO NOT SWAP THIS FOR A GENERIC WORLD MAP: OpenStreetMap's standard tiles label
+    // the Malvinas "Falkland Islands", and Ley 22.963 art. 1 requires any published map of the
+    // country to follow the official cartography. {-y} because the service is TMS, not XYZ.
+    // https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion
+    L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{-y}.png', {
       maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      attribution: '<a href="https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion">Instituto Geográfico Nacional</a>'
     }).addTo(map);
 
     var markers = [], pts = [];
