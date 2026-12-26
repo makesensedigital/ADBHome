@@ -53,34 +53,71 @@ jobs:
     name: Site rules (§26)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
-      # THE GATE'S OWN TEST IS DELIBERATELY ABSENT HERE, AND THIS COMMENT IS THE RECORD.
-      #
-      # Upstream, `scripts/test-gate.mjs` runs first and asserts both directions: a correct site
-      # passes every check, and each deliberate defect is caught by the check that owns it. It
-      # builds its fixture by copying THE REPOSITORY IT LIVES IN and editing the landing template's
-      # placeholder values — `canonicalOrigin: "https://example.com"`, `GTM-XXXXXXX`, a
-      # `privacy.html` and a `404.html`. This repository is an adopted site, not the template, so
-      # the fixture setup throws on its first edit and the step can never pass. It would be red
-      # forever for a reason that is not about this site, which is how a gate gets switched off.
-      #
-      # SCOPE OF WHAT IS REMOVED: one test of the three checks below, not any check and not any
-      # rule. The checks themselves are byte-identical to the release in
-      # .github/handbook-version.md, where that test runs against the fixture site it was written
-      # for. Nothing about this repository is exempted.
-      #
-      # WHAT BRINGS IT BACK, and it is not optional: the moment this repository ADDS or CHANGES a
-      # check, §26's rule applies in full — a check that has never failed on purpose is not known
-      # to work — and the new check needs a fixture in both directions and a harness that runs it.
-      # Recorded as inapplicable in docs/adoption.md; reported upstream as friction.
+      - name: The checks are the ones that were reviewed
+        # Only present in a repository that ADOPTED the standard, where `scripts/` is a vendored copy
+        # rather than the source. It is the cheap half of the same guarantee the test below gives:
+        # the test says the checks WORK, this says they are the checks somebody agreed to. Editing
+        # one under pressure to quiet a red gate then fails here, immediately and by name.
+        #
+        # Generate it at adoption: `sha256sum scripts/*.mjs > .github/handbook-scripts.sha256`.
+        # A deliberate local fix to a check is legitimate — regenerate the file in the same commit
+        # and record the divergence with the trigger to drop it.
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          if [ -f .github/handbook-scripts.sha256 ]; then
+            sha256sum -c .github/handbook-scripts.sha256
+          else
+            echo "No digest file — this repository was built from the template rather than adopting into it."
+          fi
+
+      - name: The gate's own test
+        # Runs first and asserts BOTH directions — a correct site passes every check, and each
+        # deliberate defect is caught by the check that owns it. A check that has never failed on
+        # purpose is not known to work; a check that fires on correct input teaches people to route
+        # around the gate. This has already found four defects in the checks themselves.
+        if: ${{ !cancelled() }}
+        run: node scripts/test-gate.mjs
+
+      - name: Detect the adoption baseline
+        # WHICH MECHANISM HOLDS THE GATING AUTHORITY, and it can only be one of them.
+        #
+        # The three checks below and the ratchet are both present, and as ordinary steps the
+        # stricter one wins. In a site built from this template that is invisible, because the three
+        # pass. In a repository that ADOPTS they do not pass and will not until the baseline reaches
+        # zero — so the job is red from day one and the ratchet decides nothing. The skill names the
+        # outcome exactly: "a gate that fails on everything → red forever, switched off within a
+        # week."
+        #
+        # So when a baseline exists, the three ratcheted checks report and the ratchet gates. Nothing
+        # is silenced — every finding still prints in full on every run. What moves is authority.
+        #
+        # `build-derived --check` is deliberately NOT in this set, for the same reason `ratchet.mjs`
+        # excludes it: a derived file drifting from its source is never something to carry, and
+        # fixing it is one command. Neither is the internal-material step — contract-sensitive
+        # findings are not ratchetable, and a site whose first run is red on a published brand
+        # archive is the correct outcome.
+        id: baseline
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          if [ -f .gate-baseline.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::A ratchet baseline is present, so check-config, check-markup and check-assets REPORT here and the ratchet step decides. Their findings are carried, not passing — read them, and lower the baseline in the same commit as any fix."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No baseline — this site is held to the rules in full."
+          fi
 
       - name: One configuration module, no placeholders
         if: ${{ !cancelled() }}
         run: node scripts/check-config.mjs
+        continue-on-error: ${{ steps.baseline.outputs.present == 'true' }}
 
       - name: Business facts derive from one source
         if: ${{ !cancelled() }}
@@ -89,10 +126,12 @@ jobs:
       - name: Indexability and the mobile render rules (§26, §6c)
         if: ${{ !cancelled() }}
         run: node scripts/check-markup.mjs
+        continue-on-error: ${{ steps.baseline.outputs.present == 'true' }}
 
       - name: Byte budgets, orphans and third-party origins
         if: ${{ !cancelled() }}
         run: node scripts/check-assets.mjs
+        continue-on-error: ${{ steps.baseline.outputs.present == 'true' }}
 
       - name: Nothing new (ratchet)
         # For a repository ADOPTING the standard with violations already present. It carries what
@@ -107,11 +146,22 @@ jobs:
       - name: No tracked secret or internal material (§4c)
         # The repository is the web root: a committed file is a published file. This is the last
         # line, not the mechanism — `.gitignore` is where the decision lives.
+        #
+        # ARCHIVES ARE IN THE PATTERN because an archive is the MOST LIKELY shape of exactly the
+        # material this step exists to keep out: "send me the logos" produces a zip, and somebody
+        # commits it beside the folder it came from. A live site was found publishing 583 KB of
+        # brand archive at its URL, downloadable, while the loose `.ai` file next to it was caught.
+        # Nothing can read inside an archive from here, so the extension is the whole signal.
+        #
+        # `downloads/` is the one carve-out, and it is a DECLARATION rather than an escape: putting
+        # a file there says the publication is deliberate, in a directory whose name says so to the
+        # next reader. Without it a site with a legitimate press kit has a permanently red gate and
+        # no path back, which is how a gate stops being read.
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          if git ls-files | grep -Ei '\.(ai|psd|sketch|fig|env|pem|key|p12|pfx)$|(^|/)(Branding|drafts|client)/'; then
-            echo "::error::Internal material is tracked, and in this architecture tracked means published (Handbook §26)."
+          if git ls-files | grep -Ev '^downloads/' | grep -Ei '\.(ai|psd|sketch|fig|env|pem|key|p12|pfx|zip|rar|7z|tar|tgz|gz)$|(^|/)(Branding|drafts|client)/'; then
+            echo "::error::Internal material is tracked, and in this architecture tracked means published (Handbook §26). Remove it from git; if the exposure was real, rewriting history and rotating what it contained is the remediation, not a deletion commit. A file that is MEANT to be downloadable belongs in downloads/, which declares that."
             exit 1
           fi
           echo "OK — nothing internal is tracked."
@@ -123,8 +173,8 @@ jobs:
     name: Links, accessibility, performance
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -159,12 +209,38 @@ jobs:
       # by an aggregate score alone. What no tool covers — the keyboard walkthrough — stays in the
       # pull-request checklist, where it always was.
 
+      - name: Detect the measurement record
+        # Same shape as the count ratchet in the other job, for the same reason. An adopting site has
+        # never been measured against these floors and will not reach them this week; the floors are
+        # forbidden from being lowered, and correctly so — a loosened floor reads exactly like a
+        # considered one. So when a record exists the floors REPORT and the measurement ratchet
+        # gates, which is the only remaining option that neither lies nor blocks.
+        id: measures
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          if [ -f .gate-measures.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::A measurement record is present, so the Lighthouse floors REPORT here and ratchet-measures.mjs decides. The floors are unchanged and remain the target; what is carried is what this site has not reached yet."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Mobile performance and accessibility thresholds
         # A threshold with no job that runs it produces the same software as no threshold. The
         # floors live in lighthouserc.json so a loosened one shows up in a diff and has to be
         # argued for.
         if: ${{ !cancelled() }}
         run: npx --yes @lhci/cli@0.14.0 autorun
+        continue-on-error: ${{ steps.measures.outputs.present == 'true' }}
+
+      - name: Nothing measurably worse (measurement ratchet)
+        # Reads the reports the step above produced and compares them against `.gate-measures.json`,
+        # within a per-metric tolerance so runner variance does not redden the gate. A metric that
+        # has reached its floor is not carried here at all — it is held to the floor, which is
+        # stricter. A site built from this template has no record and this is a no-op.
+        if: ${{ !cancelled() }}
+        run: node scripts/ratchet-measures.mjs
 
   # ------------------------------------------------------------------ the single required check
   gate:
@@ -198,7 +274,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The domain file must travel with the artifact. Moving the publication origin from a branch
       # to a workflow and omitting it unbinds the custom domain SILENTLY — the site keeps working on
@@ -212,6 +288,18 @@ jobs:
             echo "::warning::No CNAME file. If this site has a custom domain, publishing from a workflow without it unbinds the domain silently."
           fi
 
+      # THESE PINS ARE PROPOSED FOR UPDATE BY `.github/dependabot.yml`, NEVER AUTO-MERGED. §26
+      # suspends §20's build-and-test stages and does NOT suspend its update policy — this is the
+      # dependency tree this class of repository actually has, and two of these actions hold write
+      # permission on the publication origin.
+      #
+      # READ THIS BEFORE ACCEPTING A MAJOR ON upload-pages-artifact. At v4 it stopped including
+      # dotfiles in the artifact, and `.nojekyll` — staged deliberately a few lines above — is a
+      # dotfile. Taking that upgrade at face value REMOVES A PUBLISHED FILE WITH A GREEN BUILD: the
+      # artifact uploads, the deploy succeeds, and nothing in the pipeline or the gate says a word.
+      # Later majors restore the choice as an input, so the bump is fine once the input is set and
+      # silently destructive if it is not. Verify against the action's own release notes at the
+      # moment you take it, not against this comment.
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

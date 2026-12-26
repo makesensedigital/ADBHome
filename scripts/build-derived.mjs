@@ -149,6 +149,26 @@ const AI_AGENTS = [
 ];
 
 const robotsTxt = () => {
+  // A site decided OUT of the index says so in the file a crawler actually reads. Left in config.js
+  // alone the decision is a comment, and a site nobody registered serves exactly the same bytes as
+  // one deliberately kept out — which is the difference §26 requires to be legible.
+  const discoverability = config.discoverability || {};
+  if (discoverability.indexed === false) {
+    return [
+      `# ${facts.name}`,
+      `# ${origin}`,
+      "",
+      "# DECISION: not to be found. This site is reached from a link that is handed out, never from",
+      "# a search result, and it is kept out of the index deliberately.",
+      `# REASON: ${discoverability.reason || "not stated"}`,
+      `# OWNER: ${discoverability.owner || "not stated"}`,
+      "",
+      "User-agent: *",
+      "Disallow: /",
+      "",
+    ].join("\n");
+  }
+
   const ai = facts.aiCrawlers || { allow: true, reason: "not stated" };
   const verb = ai.allow ? "Allow" : "Disallow";
   const lines = [

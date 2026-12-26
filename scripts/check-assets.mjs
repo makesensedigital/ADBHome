@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Byte budgets, formats, orphans and third-party origins — Handbook §26. Node stdlib only.
+// Byte budgets, formats, orphans and third-party origins — Handbook §26 (Static Conversion Sites). Node stdlib only.
 //
 //   node scripts/check-assets.mjs [--root .]
 //
@@ -11,7 +11,7 @@
 // software as no score at all.
 
 import { reporter, read, walk, sizeOf, ext, loadBrowserGlobal } from "./lib.mjs";
-import { relative, join, basename } from "node:path";
+import { relative, join, dirname, basename, posix } from "node:path";
 
 const arg = (n, d) => {
   const i = process.argv.indexOf(n);
@@ -96,26 +96,57 @@ for (const file of html) {
 // script builds a container URL by concatenating `"https://…/gtm.js?id="`, and a pattern that only
 // looks at the filename reads that as a missing local file. That false positive was found by the
 // clean-run assertion, which is exactly what it is for.
-const REFERENCE = /["']([^"']*\.(?:css|js|png|jpe?g|webp|avif|gif|svg|woff2?))(?:[?#][^"']*)?["']/gi;
-const localise = (raw) => {
+// A reference written as a quoted string — the ordinary shape in markup, JS and JSON.
+const QUOTED = /["']([^"']*\.(?:css|js|png|jpe?g|webp|avif|gif|svg|woff2?))(?:[?#][^"']*)?["']/gi;
+
+// A reference written as CSS `url(...)`, where the quotes are OPTIONAL and most commonly absent.
+// A stylesheet is the single most likely place a typeface or a background image is referenced from,
+// and §26 (Static Conversion Sites) actively recommends self-hosting typefaces — so a scan that cannot read this penalises the
+// remedy the section advises. The extension is required INSIDE the pattern rather than checked
+// afterwards, so `url(var(--x))` and `url(data:…)` produce nothing rather than a phantom path.
+const CSS_URL =
+  /\burl\(\s*['"]?([^'")\s]*\.(?:css|js|png|jpe?g|webp|avif|gif|svg|woff2?))(?:[?#][^'")\s]*)?['"]?\s*\)/gi;
+
+/**
+ * A raw reference as it appears in a file, resolved to a repository-relative path — or null when it
+ * is not a local file at all.
+ *
+ * `fromDir` is the directory of the file the reference was written in, and it is load-bearing. A
+ * relative `url(fonts/x.woff2)` inside `assets/fonts.css` means `assets/fonts/x.woff2`; reading it
+ * as a root path produces TWO findings for one correct line — a file missing at the root, and the
+ * real file looking like an orphan.
+ */
+const localise = (raw, fromDir, requireSeparator) => {
+  raw = String(raw ?? "").trim();
+  if (!raw || raw.startsWith("data:") || raw.startsWith("#")) return null;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) || raw.startsWith("//")) {
     // Absolute. Only ours counts, and only as the path part — an absolute self-reference is how
     // `og:image` has to be written, so it must still register as referenced.
     if (!ownOrigin || !raw.startsWith(ownOrigin + "/")) return null;
     raw = raw.slice(ownOrigin.length);
   }
-  // A string ending in a known extension is not necessarily a path. The measurement script pushes
-  // an event literally named `"gtm.js"`, and reading that as a missing file is the check firing on
-  // correct input. Requiring a separator is the cheap, exact distinction: every real reference here
-  // is written rooted (`/styles.css`) or nested (`assets/social.png`).
-  if (!raw.includes("/")) return null;
-  return raw.replace(/^\.?\//, "");
+  raw = raw.split(/[?#]/)[0];
+  if (!raw) return null;
+  if (raw.startsWith("/")) return raw.replace(/^\/+/, "");
+  // A quoted string ending in a known extension is not necessarily a path. The measurement script
+  // pushes an event literally named `"gtm.js"`, and reading that as a missing file is the check
+  // firing on correct input. Requiring a separator is the cheap, exact distinction — but only for
+  // quoted strings: a bare filename inside `url(...)` IS a reference, always.
+  if (requireSeparator && !raw.includes("/")) return null;
+  const resolved = posix.normalize(posix.join(fromDir || ".", raw));
+  // Above the repository root is not something this architecture can serve.
+  return resolved.startsWith("..") ? null : resolved.replace(/^\.\//, "");
 };
 
-for (const file of files.filter((f) => /\.(js|json|webmanifest|xml|txt|html)$/.test(f))) {
+for (const file of files.filter((f) => /\.(css|js|json|webmanifest|xml|txt|html)$/.test(f))) {
   const text = await read(file);
-  for (const m of text.matchAll(REFERENCE)) {
-    const target = localise(m[1]);
+  const fromDir = relative(ROOT, dirname(file)).replace(/\\/g, "/");
+  for (const m of text.matchAll(QUOTED)) {
+    const target = localise(m[1], fromDir, true);
+    if (target) referenced.add(target);
+  }
+  for (const m of text.matchAll(CSS_URL)) {
+    const target = localise(m[1], fromDir, false);
     if (target) referenced.add(target);
   }
 }
@@ -168,7 +199,7 @@ const allowed = new Set(config.allowedOriginsOnFirstRender || []);
 
 // Only tags that actually FETCH something count. A canonical link and an og:url are declarations
 // about identity — they name a URL, they do not request it — and flagging them would be the check
-// firing on correct input, which teaches people to route around it (§20).
+// firing on correct input, which teaches people to route around it (§20 — Toolchain, Code Quality and Dependency Management).
 const FETCHING = [
   /<script\b[^>]*\bsrc="(https?:\/\/[^/"]+)/gi,
   /<img\b[^>]*\bsrc="(https?:\/\/[^/"]+)/gi,
