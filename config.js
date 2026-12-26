@@ -269,10 +269,12 @@
       // Clarity also sets third-party cookies, Microsoft is an independent controller that may
       // profile users for advertising, and the Clarity terms bar its use "in connection with content
       // which may contain sensitive user materials, such as [...] financial services". privacy.html
-      // now states the first two. Whether the third reaches this page is unverified: for counsel.
+      // now states the first two. The third, and whether notice is enough under Ley 25.326, went to
+      // counsel, who approved, as reported by the owner on 2026-12-26. No written opinion is held here.
       revisitWhen:
-        "counsel reads the Clarity terms as barring its use here, " +
-        "any advertising, remarketing or audience-sharing tag is added to the container — " +
+        "the Clarity terms change, the Google Analytics data-sharing setting \"Google products & " +
+        "services\" is switched on (off as of 2026-12-26, as reported by the owner; on, it makes " +
+        "Google a controller and §5 false), any advertising, remarketing or audience-sharing tag is added to the container — " +
         "Google Signals counts — a conversion control begins collecting health or other " +
         "special-category data through a form rather than through messaging, Clarity masking is " +
         "loosened below its default, or ADB advertises into a jurisdiction requiring prior consent",
@@ -331,7 +333,7 @@
     // TO ONE OF THOSE THREE FILES — check-config fails when they disagree, and it is the only
     // thing between a returning visitor and a cached script running against new markup.
     // The styles are still inline in each document (debt D2), so they need no version.
-    assetVersion: 3,
+    assetVersion: 4,
 
     // -------------------------------------------------------------------- where each control lives
     //
