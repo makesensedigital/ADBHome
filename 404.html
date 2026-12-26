@@ -15,21 +15,17 @@
      arrives through a pull request; this does not. Whoever holds container access holds publish
      rights over this domain. Debt D10.
 
-     THE CONTAINER ID IS IN FOUR PLACES — config.js and the three documents — because the markup
-     still does not read from the module (debt D2). Four copies, and check-config reports three of
-     them, which is correct and is the finding rather than a defect in the check.
+     THE CONTAINER IS LOADED BY analytics.js FROM config.js, as of 2026-12-24. The inline snippet
+     that carried the id as a literal is gone from the three documents; the id now lives in
+     config.js and, because a browser with no scripting cannot read a module, in each document's
+     noscript fallback — the one literal check-config allows by name.
 
      WHY THE noscript IS AT THE START OF THE CONTENT AND NOT AFTER <body>: this document has no
      <body> tag. The markup is hand-written and goes straight from the head into the page, so the
      tag Google's instructions anchor to does not exist. The parser opens the element implicitly
      at the first content node, which is where the fragment below sits. -->
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-M67M4S9B');</script>
-<!-- End Google Tag Manager -->
+<script defer src="/config.js?v=5"></script>
+<script defer src="/analytics.js?v=5"></script>
 <title>Página no encontrada — ADB | Broker de Seguros</title>
 <meta name="description" content="La página que buscabas no existe. Volvé al sitio de ADB | Broker de Seguros.">
 <!-- noindex: a not-found document is a response, not a page anybody should reach from a search

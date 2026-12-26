@@ -15,23 +15,24 @@
      arrives through a pull request; this does not. Whoever holds container access holds publish
      rights over this domain. Debt D10.
 
-     THE CONTAINER ID IS IN FOUR PLACES — config.js and the three documents — because the markup
-     still does not read from the module (debt D2). Four copies, and check-config reports three of
-     them, which is correct and is the finding rather than a defect in the check.
+     THE CONTAINER IS LOADED BY analytics.js FROM config.js, as of 2026-12-24. The inline snippet
+     that carried the id as a literal is gone from the three documents; the id now lives in
+     config.js and, because a browser with no scripting cannot read a module, in each document's
+     noscript fallback — the one literal check-config allows by name.
+
+     THE THREE SCRIPTS ARE DEFERRED AND ORDERED: config.js declares, analytics.js loads the
+     container and exposes the event API, site.js builds every conversion destination. Deferred
+     scripts run in document order before DOMContentLoaded, which is what the map code relies on.
 
      WHY THE noscript IS AT THE START OF THE CONTENT AND NOT AFTER <body>: this document has no
      <body> tag. The markup is hand-written and goes straight from the head into the page, so the
      tag Google's instructions anchor to does not exist. The parser opens the element implicitly
      at the first content node, which is where the fragment below sits. -->
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-M67M4S9B');</script>
-<!-- End Google Tag Manager -->
-<title>ADB | Broker de Seguros — Seguros en toda la Argentina</title>
-<meta name="description" content="ADB | Broker de Seguros — Más de 19 años protegiendo tu patrimonio. Asesoramiento integral en seguros para personas, pymes y empresas, con 16 oficinas en toda la Argentina. Matrícula SSN nº 1877.">
+<script defer src="/config.js?v=5"></script>
+<script defer src="/analytics.js?v=5"></script>
+<script defer src="/site.js?v=5"></script>
+<title>Cotizá tu seguro de auto o moto online | ADB Broker de Seguros</title>
+<meta name="description" content="Cotizá online tu seguro de auto o de moto y recibí la propuesta por mail. Para tu casa, tu comercio o tu empresa te atiende una persona. 16 oficinas en la Argentina.">
 <link rel="canonical" href="https://adbseguros.com.ar/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="ADB | Broker de Seguros">
@@ -55,8 +56,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ADB | Broker de Seguros">
 <meta property="og:locale" content="es_AR">
-<meta property="og:title" content="ADB | Broker de Seguros — Seguros en toda la Argentina">
-<meta property="og:description" content="Más de 19 años de asesoramiento integral en seguros para personas, pymes y empresas. 16 oficinas en el país. Matrícula SSN nº 1877.">
+<meta property="og:title" content="Cotizá tu seguro de auto o moto online | ADB Broker de Seguros">
+<meta property="og:description" content="Cotizá online tu seguro de auto o de moto y recibí la propuesta por mail. Para todo lo demás te atiende una persona. 16 oficinas en la Argentina. Matrícula SSN nº 1877.">
 <meta property="og:url" content="https://adbseguros.com.ar/">
 <meta property="og:image" content="https://adbseguros.com.ar/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -66,8 +67,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ADB | Broker de Seguros — Seguros en toda la Argentina">
-<meta name="twitter:description" content="Más de 19 años protegiendo tu patrimonio. 16 oficinas en toda la Argentina. Matrícula SSN nº 1877.">
+<meta name="twitter:title" content="Cotizá tu seguro de auto o moto online | ADB Broker de Seguros">
+<meta name="twitter:description" content="Cotizá online tu seguro de auto o de moto y recibí la propuesta por mail. 16 oficinas en la Argentina. Matrícula SSN nº 1877.">
 <meta name="twitter:image" content="https://adbseguros.com.ar/og-image.png">
 <meta name="twitter:image:alt" content="ADB | Broker de Seguros">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -246,7 +247,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .hero-grid {
     display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px;
     align-items: center;
-    padding: 84px 0 96px;
+    padding: 84px 24px 96px;
   }
   .hero .eyebrow { color: #ffb4a9; }
   .hero .eyebrow::before { background: #ffb4a9; }
@@ -287,7 +288,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     font-size:.74rem; text-transform:uppercase; letter-spacing:.12em; font-weight:700;
     color:#ffb4a9; margin-bottom: 18px;
   }
-  .nest-card h3 { font-family: var(--font-display); text-transform: uppercase; font-size: 1.5rem; color:#fff; letter-spacing:.02em; }
+  .nest-card .nest-title { font-family: var(--font-display); margin-top: 0; line-height: 1.15; text-transform: uppercase; font-size: 1.5rem; color:#fff; letter-spacing:.02em; }
   .nest-card p { color:#c3cee2; font-size:.95rem; margin-top:10px; }
   .horacio { display:block; width:86%; max-width:290px; margin:2px auto 20px; }
   .horacio img { width:100%; height:auto; display:block; filter: drop-shadow(0 20px 24px rgba(0,0,0,.38)); }
@@ -438,16 +439,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* leaflet chrome, ajustado a la paleta */
   .leaflet-container { font:inherit; background:#0a1220; outline:none; }
-  /* contrast<1 levanta los negros del tile antes de escalarlos: sin esto el mapa queda plano */
-  .leaflet-tile-pane { filter:contrast(.78) brightness(1.7) saturate(.9); }
+  /* The provider's dark style is black land on near-black sea: lift it and tint it towards the
+     navy of this section. Only the tiles are filtered; markers and popups are other panes. */
+  .leaflet-tile-pane { filter:contrast(.85) brightness(.85) sepia(1) hue-rotate(178deg) saturate(1.5); }
   .leaflet-bar a, .leaflet-bar a:hover {
     background:rgba(15,36,68,.92); color:#e4eaf5; border-bottom-color:rgba(255,255,255,.14);
     backdrop-filter:blur(6px); }
   .leaflet-bar a:hover { background:rgba(27,60,110,.95); }
   .leaflet-bar { border:1px solid rgba(255,255,255,.16); box-shadow:0 6px 18px rgba(0,0,0,.4); }
-  .leaflet-control-attribution {
+  .leaflet-container .leaflet-control-attribution {
     background:rgba(10,18,32,.78); color:#7f8ea9; font-size:.66rem; padding:2px 7px; }
-  .leaflet-control-attribution a { color:#9fb2d4; }
+  .leaflet-container .leaflet-control-attribution a { color:#9fb2d4; }
 
   .mk { border-radius:50%; box-sizing:border-box; border:2px solid #0a1220;
     background:#ff8f84; box-shadow:0 0 0 0 rgba(255,143,132,.5);
@@ -490,7 +492,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .map-reset:hover { background:rgba(27,60,110,.95); }
 
   .office-group + .office-group { margin-top:22px; }
-  .office-group h4 { font-family:var(--font-display); text-transform:uppercase; letter-spacing:.08em;
+  .office-group h3 { font-family:var(--font-display); text-transform:uppercase; letter-spacing:.08em;
     font-size:.82rem; color:#93a3c2; margin:0 0 12px; }
   .office-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:9px; }
   .office-btn { display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
@@ -526,7 +528,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   /* footer */
   footer { background: var(--surface-2); border-top: 1px solid var(--line); padding: 64px 0 30px; }
   .foot-grid { display:grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; }
-  .foot-grid h4 { font-family: var(--font-display); text-transform: uppercase; letter-spacing:.08em; font-size:.9rem; color: var(--ink); margin-bottom:16px; }
+  .foot-grid h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing:.08em; font-size:.9rem; color: var(--ink); margin-bottom:16px; }
   .foot-grid a, .foot-grid p { color: var(--ink-soft); font-size:.95rem; }
   .foot-links { display:grid; gap:10px; }
   .foot-links a:hover { color: var(--navy); }
@@ -596,6 +598,35 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 6px; }
 
+
+  /* skip link — first focusable element, visible only on focus (§6c) */
+  .skip-link {
+    position: absolute; left: 12px; top: -64px; z-index: 100;
+    background: var(--navy-ink); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 700;
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* the quoting story */
+  .hero-note { color: #a9b7d2; font-size: .92rem; margin-top: 18px; max-width: 44ch; }
+  .plan-foot { display: flex; align-items: center; gap: 18px 26px; flex-wrap: wrap; margin-top: 38px; }
+  .plan-foot p { color: var(--ink-soft); font-size: .93rem; max-width: 62ch; }
+  .cov-grid { grid-template-columns: repeat(3, 1fr); }
+  .cov { position: relative; }
+  .cov-online { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); }
+  .cov-online .cov-cta { opacity: 1; transform: none; }
+  .cov-tag {
+    position: absolute; top: 18px; right: 18px;
+    font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+    color: #fff; background: var(--red); padding: 4px 10px; border-radius: 999px;
+  }
+  .faq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 22px; }
+  .faq { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; }
+  .faq h3 { font-size: 1.08rem; color: var(--ink); }
+  .faq p { color: var(--ink-soft); font-size: .96rem; margin-top: 8px; }
+  .faq a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  :root[data-theme="dark"] .faq a { color: var(--navy-2); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .faq a { color: var(--navy-2); } }
+
   /* ============ RESPONSIVE ============ */
   @media (max-width: 960px) {
     .nav-links { display: none; }
@@ -606,8 +637,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       background: var(--bg); border-bottom:1px solid var(--line); padding: 16px 24px 22px;
     }
     .nav-links.open a.link { padding: 10px 0; width:100%; }
-    .hero-grid { grid-template-columns: 1fr; gap: 44px; padding: 60px 0 70px; }
-    .hero-art { order: -1; }
+    .hero-grid { grid-template-columns: 1fr; gap: 44px; padding: 60px 24px 70px; }
     .about-grid, .presence-grid, .map-layout { grid-template-columns: 1fr; gap: 40px; }
     #arMap { height: 400px; }
     .stats-inner { grid-template-columns: repeat(2, 1fr); }
@@ -619,9 +649,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   @media (max-width: 560px) {
     section { padding: 64px 0; }
-    .cov-grid, .why-grid, .steps, .clients-grid, .cities, .foot-grid, .office-list { grid-template-columns: 1fr; }
+    .cov-grid, .why-grid, .steps, .clients-grid, .cities, .foot-grid, .office-list, .faq-grid { grid-template-columns: 1fr; }
     .hero-trust { gap: 20px; }
-    .nav-cta .btn.hide-sm { display:none; }
+    .nav-cta .btn.nav-quote { padding: 9px 14px; font-size: .86rem; }
+    .nav-cta { gap: 8px; }
+    .brand-txt .bar, .brand-txt .full { display: none; }
     .foot-legal { gap: 18px; }
     .ssn-logo { height: 26px; }
   }
@@ -631,6 +663,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M67M4S9B"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
+
+<a class="skip-link" href="#top">Saltar al contenido</a>
 
 <!-- ============ NAV ============ -->
 <header class="nav">
@@ -645,12 +679,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </a>
 
     <nav class="nav-links" id="navlinks">
-      <a class="link" href="#nosotros">Nosotros</a>
+      <a class="link" href="#cotizar-online">Cómo cotizar</a>
       <a class="link" href="#coberturas">Coberturas</a>
-      <a class="link" href="#porque">Por qué ADB</a>
-      <a class="link" href="#proceso">Cómo trabajamos</a>
-      <a class="link" href="#presencia">Presencia</a>
-      <a class="link" href="#contacto">Contacto</a>
+      <a class="link" href="#presencia">Oficinas</a>
+      <a class="link" href="#proceso">Empresas</a>
+      <a class="link" href="#nosotros">Nosotros</a>
+      <a class="link" href="#preguntas">Preguntas</a>
     </nav>
 
     <div class="nav-cta">
@@ -658,7 +692,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
       </button>
-      <a class="btn btn-red hide-sm" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">Cotizá ya</a>
+      <!-- THE QUOTER LINK IS A SERVED LITERAL ON PURPOSE (debt D12). §26 wants the markup to carry a
+           key and the script to build the destination, and it also wants what must be found to be
+           in the served markup: a crawler does not run site.js, and this link is the quoter's only
+           way in from an indexed page. So the anchor carries BOTH — the clean URL as served, and
+           `data-quoter`, from which site.js rebuilds the href out of config.quoter and adds the
+           campaign tags. With scripting the module wins; without it the literal still works. -->
+      <a class="btn btn-red nav-quote" href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="nav" data-analytics-label="nav">Cotizá online</a>
       <button class="menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
@@ -673,13 +713,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div>
       <span class="eyebrow">Broker de seguros · +19 años</span>
       <h1>Construimos tu <span class="accent">tranquilidad</span>, protegemos tu patrimonio</h1>
-      <p class="hero-sub">Asesoramiento integral en seguros para personas, pymes y empresas. Comparamos entre las mejores compañías del país para darte más cobertura por menos, con atención humana en cada etapa.</p>
+      <p class="hero-sub">Cotizá online el seguro de tu auto o de tu moto y recibí por mail la opción que te recomendamos. Para tu casa, tu comercio, tu campo o tu empresa, te atiende una persona.</p>
       <div class="hero-actions">
-        <a class="btn btn-red" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">Cotizá tu seguro
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <a class="btn btn-red" href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="hero" data-analytics-label="hero">Cotizá tu auto o tu moto
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a class="btn btn-outline-white" href="#nosotros">Conocé ADB</a>
+        <!-- A messaging control carries a KEY (config.messages) and site.js builds the destination.
+             The href is the fallback for a browser with no scripting: the contact block, where the
+             number is printed. -->
+        <a class="btn btn-outline-white" href="#pie-contacto" data-messaging="generic" data-analytics-label="hero">¿Otro seguro? Hablá con una persona</a>
       </div>
+      <p class="hero-note">Te lleva unos 3 minutos. Sin cargo y sin compromiso. No te pedimos datos de pago para cotizar.</p>
       <div class="hero-trust">
         <div><div class="n">+90.000</div><div class="l">Vidas aseguradas</div></div>
         <div><div class="n">+27.000</div><div class="l">Pólizas emitidas</div></div>
@@ -698,7 +742,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <img src="/horacio.png" width="760" height="895" decoding="async"
                alt="Horne, el hornero mascota de ADB Broker de Seguros, con la remera institucional, dando la bienvenida">
         </picture>
-        <h3>Horne construye tranquilidad</h3>
+        <!-- Not a heading: it sat here as an h3 directly under the h1, which is what made the
+             outline skip a level (debt D6). It is a caption for the mascot, and is styled as one. -->
+        <p class="nest-title">Horne construye tranquilidad</p>
         <p>Como el hornero levanta su hogar antes de la tormenta, en ADB construimos la protección que tu familia y tu negocio merecen.</p>
       </div>
     </div>
@@ -734,109 +780,113 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<!-- ============ NOSOTROS ============ -->
-<section id="nosotros">
-  <div class="wrap about-grid">
-    <div class="about-copy reveal">
-      <span class="eyebrow">Quiénes somos</span>
-      <div class="sec-head" style="margin-bottom:24px">
-        <h2>Un broker con presencia nacional y trato cercano</h2>
-      </div>
-      <p>Somos un bróker de seguros con presencia nacional, especializado en el desarrollo de soluciones aseguradoras para clientes corporativos —públicos y privados—, pymes y particulares.</p>
-      <p>Acompañamos a nuestros clientes en la protección de su patrimonio, brindando asesoramiento integral, gestión activa y un servicio cercano que garantiza respaldo en cada etapa.</p>
-      <ul class="about-points">
-        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Análisis integral de riesgos</b> — evaluamos tu situación real y detectamos lo que no está cubierto.</span></li>
-        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Comparativa entre compañías</b> — precio y cobertura, para elegir con información.</span></li>
-        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Gestión de siniestros</b> — un solo interlocutor que responde cuando más lo necesitás.</span></li>
-      </ul>
+<!-- ============ COTIZAR ONLINE ============ -->
+<!-- The plan, in the quoter's own words. Every promise in this section is one the quoter's cover
+     publishes (three minutes, no charge, no payment data, the quote arrives by mail, up to three
+     options). Nothing here promises a price on screen or an online quote for any other line,
+     because the quoter does neither — and §26 does not let the site promise what the destination
+     cannot do. -->
+<section id="cotizar-online">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Cotizá online</span>
+      <h2>De la patente a tu cotización, en cuatro pasos</h2>
+      <p>El hornero no espera la tormenta: construye antes. Con tu seguro de auto o de moto pasa lo mismo, y empezar te lleva unos minutos.</p>
     </div>
-
-    <div class="about-visual reveal">
-      <div class="mvv">
-        <div class="item">
-          <span class="k">Misión</span>
-          <span class="v">Brindar asesoramiento integral en seguros patrimoniales, salud y vida, optimizando la protección y los costos de nuestros clientes a través de un servicio cercano, ágil y profesional.</span>
-        </div>
-        <div class="item">
-          <span class="k">Visión</span>
-          <span class="v">Ser el broker de referencia en Argentina por calidad de servicio, crecimiento sostenido e innovación en soluciones aseguradoras.</span>
-        </div>
-        <div class="item">
-          <span class="k">Valores</span>
-          <span class="v">Compromiso con cada cliente, transparencia en todas nuestras gestiones y cercanía: profesionalismo y agilidad para dar respuestas claras y eficientes en todo momento.</span>
-        </div>
-      </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Nos contás</h3><p>Qué vehículo tenés y qué estás buscando. Con la patente lo encontramos solos.</p></div>
+      <div class="step reveal"><h3>Comparamos</h3><p>Pedimos precio a las principales aseguradoras del país.</p></div>
+      <div class="step reveal"><h3>Te llega por mail</h3><p>La opción que te recomendamos y hasta dos más para comparar.</p></div>
+      <div class="step hot reveal"><h3>Si te gusta, la pedís</h3><p>Y una persona de ADB te acompaña hasta tener la póliza.</p></div>
+    </div>
+    <div class="plan-foot reveal">
+      <a class="btn btn-red" href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="steps" data-analytics-label="steps">Cotizá ahora
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <p>Te vamos a pedir los datos del vehículo, dónde lo guardás, tu DNI o CUIT, y un mail y un celular para mandarte la cotización. No te pedimos datos de pago.</p>
     </div>
   </div>
 </section>
 
 <!-- ============ COBERTURAS ============ -->
-<section id="coberturas" class="why" style="background:var(--bg)">
+<!-- Two kinds of card, and the difference is the point: the two lines the quoter serves go to
+     the quoter, the seven it does not go to a person. A card never promises an online quote
+     for a line the quoter does not offer. Messaging cards carry a key into config.messages and
+     site.js builds the destination. -->
+<section id="coberturas" class="why">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">Coberturas</span>
-      <h2>Un solo interlocutor para todo lo que querés proteger</h2>
-      <p>Diseñamos la combinación de coberturas que mejor se adapta a cada persona, familia o empresa.</p>
+      <h2>¿Qué querés proteger?</h2>
+      <p>El seguro de auto y el de moto se cotizan online. Para todo lo demás te atiende una persona de ADB, que arma la propuesta con vos.</p>
     </div>
     <div class="cov-grid">
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20soy%20%5Btu%20nombre%5D%20y%20quiero%20cotizar%20mi%20Auto.%0AMis%20datos%3A%0A-%20DNI%3A%0A-%20Patente%3A%0A-%20A%C3%B1o%2C%20marca%20y%20modelo%3A%0A-%20Tiene%20GNC%3F%3A%0A-%20Uso%20%28particular/comercial%29%3A" target="_blank" rel="noopener">
+      <a class="cov cov-online reveal" href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="card_auto" data-analytics-label="card_auto">
+        <span class="cov-tag">Online</span>
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13m-14 0h14m-14 0v4m14-4v4M7 17v1m10-1v1M6 13V9m12 4V9"/><circle cx="7.5" cy="15" r="0"/></svg></div>
-        <h3>Automotor</h3>
-        <p>Autos, motos y flotas. Con o sin GNC, todo riesgo o terceros.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <h3>Seguro de auto</h3>
+        <p>Todo riesgo o terceros, con o sin GNC, usado o 0 km. Lo cotizás online y te llega por mail.</p>
+        <span class="cov-cta">Cotizá online →</span>
       </a>
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20mi%20Hogar.%20Te%20paso%20mis%20datos%3A%0A-%20Nombre%20y%20apellido%3A%0A-%20DNI%3A%0A-%20Direccion%20y%20codigo%20postal%20del%20inmueble%3A%0A-%20Superficie%20aproximada%3A%0A-%20Tipo%20de%20vivienda%20%28casa%20o%20departamento%29%3A%0A-%20Uso%20%28vivienda%20permanente%20o%20alquiler%29%3A" target="_blank" rel="noopener">
+      <a class="cov cov-online reveal" href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="card_moto" data-analytics-label="card_moto">
+        <span class="cov-tag">Online</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7.5H6M14.5 10.5l2-3h2.5M11 16.5h4.5"/></svg></div>
+        <h3>Seguro de moto</h3>
+        <p>Lo cotizás online en unos minutos y recibís por mail la opción que te recomendamos.</p>
+        <span class="cov-cta">Cotizá online →</span>
+      </a>
+      <a class="cov reveal" href="#pie-contacto" data-messaging="hogar" data-analytics-label="card_hogar">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></div>
         <h3>Hogar</h3>
-        <p>Protegé tu casa, tus bienes y a tu familia por menos.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <p>Protegé tu casa, tus bienes y a tu familia.</p>
+        <span class="cov-cta">Consultá por WhatsApp →</span>
       </a>
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20Seguro%20de%20Vida.%20Te%20paso%20mis%20datos%3A%0A-%20Nombre%20y%20apellido%3A%0A-%20CUIL%3A%0A-%20Fecha%20de%20nacimiento%3A%0A-%20Actividad%20laboral%3A%0A-%20Email%3A" target="_blank" rel="noopener">
+      <a class="cov reveal" href="#pie-contacto" data-messaging="vida" data-analytics-label="card_vida">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 6.6a5 5 0 0 0-8.8-3 5 5 0 0 0-8.8 3c0 4.3 8.8 10.4 8.8 10.4s8.8-6.1 8.8-10.4z"/></svg></div>
         <h3>Vida</h3>
         <p>Respaldo económico para quienes más te importan.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <span class="cov-cta">Consultá por WhatsApp →</span>
       </a>
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro%20de%20Salud.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">
+      <a class="cov reveal" href="#pie-contacto" data-messaging="salud" data-analytics-label="card_salud">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3h3v6h-3v3H9v-3H6V6h3z" opacity="0"/><path d="M12 21C12 21 4 14.5 4 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8 2.5C20 14.5 12 21 12 21z"/><path d="M8.5 11h2l1-2 1.5 3 1-1h2.5" /></svg></div>
         <h3>Salud</h3>
         <p>Cobertura médica y prepagas líderes del mercado.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <span class="cov-cta">Consultá por WhatsApp →</span>
       </a>
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro%20de%20Comercio.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">
+      <a class="cov reveal" href="#pie-contacto" data-messaging="comercio" data-analytics-label="card_comercio">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM4 7l2-3h12l2 3M9 12h6"/></svg></div>
         <h3>Comercio</h3>
         <p>Combinado integral para tu local y tu actividad.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <span class="cov-cta">Consultá por WhatsApp →</span>
       </a>
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20seguros%20para%20mi%20Empresa%20o%20Pyme.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">
+      <a class="cov reveal" href="#pie-contacto" data-messaging="empresa" data-analytics-label="card_empresa">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 11h.01M15 11h.01"/></svg></div>
         <h3>Empresas y Pymes</h3>
-        <p>Programas a medida y capacidad de negociación por volumen.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <p>Flotas, programas a medida y capacidad de negociación por volumen.</p>
+        <span class="cov-cta">Consultá por WhatsApp →</span>
       </a>
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro%20Agro.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">
+      <a class="cov reveal" href="#pie-contacto" data-messaging="agro" data-analytics-label="card_agro">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9a8 8 0 0 1 16 0v11M4 20h16M8 20v-4a4 4 0 0 1 8 0v4"/></svg></div>
         <h3>Agro</h3>
         <p>Maquinaria, granizo, campos y riesgos del sector.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <span class="cov-cta">Consultá por WhatsApp →</span>
       </a>
-      <a class="cov reveal" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20ART%20para%20mi%20empresa.%20Te%20paso%20mis%20datos%3A%0A-%20Razon%20social%3A%0A-%20CUIT%3A%0A-%20Actividad%20principal%3A%0A-%20Cantidad%20de%20empleados%3A%0A-%20Masa%20salarial%20aproximada%20mensual%3A%0A-%20Direccion%20del%20establecimiento%3A" target="_blank" rel="noopener">
+      <a class="cov reveal" href="#pie-contacto" data-messaging="art" data-analytics-label="card_art">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
         <h3>ART</h3>
         <p>Riesgos del trabajo con las principales aseguradoras.</p>
-        <span class="cov-cta">Cotizar por WhatsApp →</span>
+        <span class="cov-cta">Consultá por WhatsApp →</span>
       </a>
     </div>
   </div>
 </section>
 
 <!-- ============ POR QUÉ ADB ============ -->
-<section id="porque" class="why">
+<section id="porque">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">Por qué elegirnos</span>
-      <h2>Los beneficios reales de asegurarte con ADB</h2>
+      <h2>Cotizás online, pero no quedás solo</h2>
       <p>No solo buscamos asegurar: buscamos acompañar y dar respaldo en cada etapa.</p>
     </div>
     <div class="why-grid">
@@ -874,30 +924,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<!-- ============ PROCESO ============ -->
-<section id="proceso">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Cómo trabajamos</span>
-      <h2>Analizamos tu situación actual sin costo</h2>
-      <p>Detectamos oportunidades de mejora y construimos una solución que realmente se adapte a tus necesidades.</p>
-    </div>
-    <div class="steps">
-      <div class="step reveal"><h3>Analizamos</h3><p>Revisamos tus coberturas actuales y tu exposición real al riesgo.</p></div>
-      <div class="step reveal"><h3>Detectamos</h3><p>Identificamos brechas, sobrecostos y oportunidades de mejora.</p></div>
-      <div class="step reveal"><h3>Diseñamos</h3><p>Armamos la solución óptima comparando entre las mejores compañías.</p></div>
-      <div class="step hot reveal"><h3>Acompañamos</h3><p>Estamos a tu lado en la gestión diaria y ante cada siniestro.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- ============ PRESENCIA ============ -->
 <section id="presencia" class="presence">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">Presencia territorial</span>
       <h2>Cerca tuyo, en toda la Argentina</h2>
-      <p>Red de oficinas en todo el país, con foco en el interior y la Patagonia.</p>
+      <p>Si pasa algo, te atiende una persona, no un contestador. Red de 16 oficinas, con foco en el interior y la Patagonia.</p>
     </div>
     <div class="presence-stats-row reveal">
       <div class="ps"><div class="n"><span>+</span>14.500 M</div><div class="l">De prima anual gestionada</div></div>
@@ -916,7 +949,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <div class="map-side">
         <div class="office-group">
-          <h4>Buenos Aires</h4>
+          <h3>Buenos Aires</h3>
           <div class="office-list">
             <button class="office-btn" data-t="adb" data-lat="-36.7769" data-lng="-59.8587" data-prov="Buenos Aires" data-addr="Av. 25 de Mayo 257, Azul" data-tel="+54 9 2281 50-3117"><span class="odot"></span><span class="oname">Azul</span></button>
             <button class="office-btn" data-t="adb" data-lat="-38.7196" data-lng="-62.2724" data-prov="Buenos Aires" data-addr="Brown 698, Bahía Blanca" data-tel="+54 291 405-5039"><span class="odot"></span><span class="oname">Bahía Blanca</span></button>
@@ -933,14 +966,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
 
         <div class="office-group">
-          <h4>Ciudad de Buenos Aires</h4>
+          <h3>Ciudad de Buenos Aires</h3>
           <div class="office-list">
             <button class="office-btn" data-t="adb" data-lat="-34.5921" data-lng="-58.3771" data-prov="CABA" data-addr="Av. del Libertador 602, piso 22, CABA" data-tel="+54 9 11 2880-0820"><span class="odot"></span><span class="oname">CABA</span></button>
           </div>
         </div>
 
         <div class="office-group">
-          <h4>Mendoza</h4>
+          <h3>Mendoza</h3>
           <div class="office-list">
             <button class="office-btn" data-t="adb" data-lat="-34.9765" data-lng="-67.6928" data-prov="Mendoza" data-addr="Zamenhoff 36, General Alvear" data-tel="+54 2625 43-3219"><span class="odot"></span><span class="oname">General Alvear</span></button>
             <button class="office-btn" data-t="adb" data-lat="-34.6177" data-lng="-68.3301" data-prov="Mendoza" data-addr="Av. El Libertador 780, San Rafael" data-tel="+54 260 404-7890"><span class="odot"></span><span class="oname">San Rafael</span></button>
@@ -948,14 +981,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
 
         <div class="office-group">
-          <h4>Río Negro</h4>
+          <h3>Río Negro</h3>
           <div class="office-list">
             <button class="office-btn" data-t="adb" data-lat="-40.8135" data-lng="-62.9967" data-prov="Río Negro" data-addr="25 de Mayo 1055, Viedma" data-tel="+54 9 2920 58-8964" data-email="oficinaviedma@adbseguros.com"><span class="odot"></span><span class="oname">Viedma</span></button>
           </div>
         </div>
 
         <div class="office-group">
-          <h4>Santa Cruz</h4>
+          <h3>Santa Cruz</h3>
           <div class="office-list">
             <button class="office-btn" data-t="adb" data-lat="-51.6230" data-lng="-69.2168" data-prov="Santa Cruz" data-addr="Av. Jujuy 434, Río Gallegos" data-tel="+54 9 2966 46-9173"><span class="odot"></span><span class="oname">Río Gallegos</span></button>
           </div>
@@ -965,8 +998,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
+<!-- ============ PROCESO ============ -->
+<section id="proceso">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Empresas, agro y sector público</span>
+      <h2>Para tu empresa, tu campo o tu municipio: analizamos tu situación sin costo</h2>
+      <p>Detectamos oportunidades de mejora y construimos una solución que realmente se adapte a tus necesidades, con un solo interlocutor para todo lo que querés proteger.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Analizamos</h3><p>Revisamos tus coberturas actuales y tu exposición real al riesgo.</p></div>
+      <div class="step reveal"><h3>Detectamos</h3><p>Identificamos brechas, sobrecostos y oportunidades de mejora.</p></div>
+      <div class="step reveal"><h3>Diseñamos</h3><p>Armamos la solución óptima comparando entre las mejores compañías.</p></div>
+      <div class="step hot reveal"><h3>Acompañamos</h3><p>Estamos a tu lado en la gestión diaria y ante cada siniestro.</p></div>
+    </div>
+    <div class="plan-foot reveal">
+      <a class="btn btn-ghost" href="#pie-contacto" data-messaging="empresa" data-analytics-label="empresas">Pedí una propuesta por WhatsApp</a>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CLIENTES ============ -->
-<section id="clientes">
+<section id="clientes" class="why">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">Confían en nosotros</span>
@@ -989,17 +1042,100 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
+<!-- ============ NOSOTROS ============ -->
+<section id="nosotros">
+  <div class="wrap about-grid">
+    <div class="about-copy reveal">
+      <span class="eyebrow">Quiénes somos</span>
+      <div class="sec-head" style="margin-bottom:24px">
+        <h2>ADB no es una aseguradora: compara por vos y te acompaña después</h2>
+      </div>
+      <p>Somos un bróker de seguros con presencia nacional, especializado en el desarrollo de soluciones aseguradoras para clientes corporativos —públicos y privados—, pymes y particulares.</p>
+      <p>Acompañamos a nuestros clientes en la protección de su patrimonio, brindando asesoramiento integral, gestión activa y un servicio cercano que garantiza respaldo en cada etapa.</p>
+      <ul class="about-points">
+        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Análisis integral de riesgos</b> — evaluamos tu situación real y detectamos lo que no está cubierto.</span></li>
+        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Comparativa entre compañías</b> — precio y cobertura, para elegir con información.</span></li>
+        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Gestión de siniestros</b> — un solo interlocutor que responde cuando más lo necesitás.</span></li>
+      </ul>
+    </div>
+
+    <div class="about-visual reveal">
+      <div class="mvv">
+        <div class="item">
+          <span class="k">Misión</span>
+          <span class="v">Brindar asesoramiento integral en seguros patrimoniales, salud y vida, optimizando la protección y los costos de nuestros clientes a través de un servicio cercano, ágil y profesional.</span>
+        </div>
+        <div class="item">
+          <span class="k">Visión</span>
+          <span class="v">Ser el broker de referencia en Argentina por calidad de servicio, crecimiento sostenido e innovación en soluciones aseguradoras.</span>
+        </div>
+        <div class="item">
+          <span class="k">Valores</span>
+          <span class="v">Compromiso con cada cliente, transparencia en todas nuestras gestiones y cercanía: profesionalismo y agilidad para dar respuestas claras y eficientes en todo momento.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PREGUNTAS ============ -->
+<!-- Served as plain text on purpose: no disclosure widget, nothing built in the browser. These are
+     the objections the quoter's own terms answer, so each answer is taken from what the quoter
+     publishes (its cover, its terms and its privacy notice) and says no more than they do. -->
+<section id="preguntas" class="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Preguntas frecuentes</span>
+      <h2>Lo que conviene saber antes de cotizar</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq reveal">
+        <h3>¿Veo el precio en el momento?</h3>
+        <p>No. Te llega por mail la opción que te recomendamos y hasta dos más para comparar. Cada cotización indica hasta qué fecha vale.</p>
+      </div>
+      <div class="faq reveal">
+        <h3>¿Cotizar tiene costo o me obliga a contratar?</h3>
+        <p>No. Cotizar es sin cargo y sin compromiso, y en el cotizador no se contrata ni se paga nada.</p>
+      </div>
+      <div class="faq reveal">
+        <h3>¿Qué datos me piden para cotizar un auto o una moto?</h3>
+        <p>Los del vehículo, el código postal donde lo guardás, tu DNI o CUIT, y un mail y un celular para mandarte la cotización. No te pedimos datos de pago.</p>
+      </div>
+      <div class="faq reveal">
+        <h3>¿Puedo cotizar online mi casa, mi comercio o mi empresa?</h3>
+        <p>Todavía no. Online se cotizan el seguro de auto y el de moto; para los demás escribinos por WhatsApp y te atiende una persona.</p>
+      </div>
+      <div class="faq reveal">
+        <h3>¿ADB es una aseguradora?</h3>
+        <p>No. ADB Seguros es un broker: una sociedad de productores asesores de seguros, con matrícula n.º 1877 de la Superintendencia de Seguros de la Nación. Comparamos, te asesoramos y te acompañamos; la cobertura la da la aseguradora que elijas.</p>
+      </div>
+      <div class="faq reveal">
+        <h3>¿Qué pasa si tengo un siniestro?</h3>
+        <p>Nos avisás y una persona de ADB lo gestiona con la aseguradora, desde la denuncia hasta el cierre.</p>
+      </div>
+      <div class="faq reveal">
+        <h3>¿Y si mi vehículo no se puede cotizar online?</h3>
+        <p>Algunos vehículos y usos necesitan una cotización a medida. En ese caso tu pedido le llega a un asesor de ADB, que la prepara con tus datos.</p>
+      </div>
+      <div class="faq reveal">
+        <h3>¿Qué hacen con mis datos?</h3>
+        <p>Los usamos para pedir los precios y mandarte tu cotización. El detalle está en el <a href="https://clientes.adbseguros.com.ar/cotizar/privacidad">aviso de privacidad del cotizador</a> y en la <a href="/privacy.html">política de privacidad</a> de este sitio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CTA ============ -->
 <section id="contacto">
   <div class="wrap">
     <div class="cta reveal">
-      <h2>Analicemos tu situación sin costo</h2>
-      <p>Contanos qué querés proteger y te preparamos una propuesta a medida, comparando las mejores compañías del mercado.</p>
+      <h2>Empezá hoy: tu auto o tu moto, online. Todo lo demás, con una persona.</h2>
+      <p>Cotizar te lleva unos 3 minutos y no te compromete a nada. Y si preferís hablar, te respondemos por WhatsApp.</p>
       <div class="cta-actions">
-        <a class="btn btn-red" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">Cotizá por WhatsApp
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <a class="btn btn-red" href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="cierre" data-analytics-label="cierre">Cotizá online
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a class="btn btn-outline-white" href="https://www.instagram.com/adb.seguros/" target="_blank" rel="noopener">Seguinos en Instagram</a>
+        <a class="btn btn-outline-white" href="#pie-contacto" data-messaging="generic" data-analytics-label="cierre">Hablá por WhatsApp</a>
       </div>
     </div>
   </div>
@@ -1020,15 +1156,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="https://www.instagram.com/adb.seguros/" target="_blank" rel="noopener" aria-label="Instagram">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
           </a>
-          <a href="https://adbseguros.com.ar/" target="_blank" rel="noopener" aria-label="Sitio de cotización">
+          <a href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="pie_icono" data-analytics-label="pie_icono" aria-label="Cotizador online de auto y moto">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
           </a>
         </div>
       </div>
       <div>
-        <h4>Coberturas</h4>
+        <h3>Coberturas</h3>
         <div class="foot-links">
-          <a href="#coberturas">Automotor</a>
+          <a href="#coberturas">Auto y moto</a>
           <a href="#coberturas">Hogar</a>
           <a href="#coberturas">Vida y Salud</a>
           <a href="#coberturas">Empresas y Pymes</a>
@@ -1036,20 +1172,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
       <div>
-        <h4>ADB</h4>
+        <h3>ADB</h3>
         <div class="foot-links">
           <a href="#nosotros">Quiénes somos</a>
           <a href="#porque">Por qué elegirnos</a>
-          <a href="#proceso">Cómo trabajamos</a>
+          <a href="#cotizar-online">Cómo cotizar online</a>
+          <a href="#proceso">Empresas, agro y sector público</a>
           <a href="#presencia">Presencia</a>
           <a href="#clientes">Clientes</a>
+          <a href="#preguntas">Preguntas frecuentes</a>
         </div>
       </div>
       <div>
-        <h4>Contacto</h4>
-        <div class="foot-links">
-          <a href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener">WhatsApp +54 9 11 2880-0820</a>
-          <a href="https://adbseguros.com.ar/" target="_blank" rel="noopener">Cotizá tu seguro online</a>
+        <h3>Contacto</h3>
+        <div class="foot-links" id="pie-contacto">
+          <a href="https://clientes.adbseguros.com.ar/cotizar" data-quoter="pie" data-analytics-label="pie">Cotizá online tu auto o tu moto</a>
+          <a href="#pie-contacto" data-messaging="generic" data-analytics-label="pie">WhatsApp +54 9 11 2880-0820</a>
           <a href="https://www.instagram.com/adb.seguros/" target="_blank" rel="noopener">@adb.seguros</a>
           <p style="margin-top:6px">Casa central · Tres Arroyos, Buenos Aires</p>
         </div>
@@ -1076,9 +1214,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <!-- ============ WHATSAPP FLOTANTE ============ -->
-<a class="wa-float" href="https://wa.me/5491128800820?text=Hola%20ADB%2C%20quiero%20cotizar%20un%20seguro.%20%C2%BFMe%20asesoran%3F" target="_blank" rel="noopener" aria-label="Cotizá por WhatsApp">
+<a class="wa-float" href="#pie-contacto" data-messaging="generic" data-analytics-label="flotante" aria-label="Escribinos por WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24a8.2 8.2 0 0 1 5.83 2.42 8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43l-.48-.01c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29Z"/></svg>
-  <span class="wa-label">Cotizá por WhatsApp</span>
+  <span class="wa-label">Hablá con una persona</span>
 </a>
 
 <script>
@@ -1117,13 +1255,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var btns = Array.prototype.slice.call(document.querySelectorAll('.office-btn'));
     if (!el || !btns.length) return;
 
-    var WA = 'https://wa.me/5491128800820?text=';
     var HORARIO = 'Lun a vie 8–17 h · Sáb 9–12:30 h';
     function nameOf(b) { return b.querySelector('.oname').textContent; }
+    // Built from config.js by site.js. If the module did not load, the control degrades to the
+    // printed number in the footer rather than to a link with a guessed destination.
     function waHref(name) {
-      return WA + encodeURIComponent('Hola ADB, quiero comunicarme con la oficina de ' + name + '. ¿Me asesoran?');
+      return window.ADB_SITE ? window.ADB_SITE.officeMessagingUrl(name) : '#pie-contacto';
     }
-    function openWA(name) { window.open(waHref(name), '_blank', 'noopener'); }
+    function openWA(name) {
+      if (window.trackIntent) window.trackIntent('messaging', { event_category: 'engagement', event_label: 'oficina', office: name });
+      if (window.ADB_SITE) window.open(waHref(name), '_blank', 'noopener'); else window.location.hash = 'pie-contacto';
+    }
     function telHref(tel) { return 'tel:' + tel.replace(/[^\d+]/g, ''); }
     function esc(s) { return s.replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1147,12 +1289,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       attributionControl: true
     });
 
-    // variante sin rótulos: mapa más limpio y evita la toponimia en inglés de OSM
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
+    // Argenmap, the official base map of the Instituto Geografico Nacional, since 2026-12-25. The
+    // previous provider stopped serving without an API key and the map had been drawn over its
+    // error tiles. DO NOT SWAP THIS FOR A GENERIC WORLD MAP: OpenStreetMap's standard tiles label
+    // the Malvinas "Falkland Islands", and Ley 22.963 art. 1 requires any published map of the
+    // country to follow the official cartography. {-y} because the service is TMS, not XYZ.
+    // https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion
+    var tiles = L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{-y}.png', {
       maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-    }).addTo(map);
+      attribution: '<a href="https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion">Instituto Geográfico Nacional</a>'
+    });
+    // The tiles are requested when the map is about to be seen, not on load: they are PNG (the
+    // service offers nothing lighter) and most visits never scroll this far. The points and the
+    // list do not wait for them.
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        near.disconnect();
+        tiles.addTo(map);
+      }, { rootMargin: '400px 0px' });
+      near.observe(el);
+    } else {
+      tiles.addTo(map);
+    }
 
     var markers = [], pts = [];
 
@@ -1190,7 +1349,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         { closeButton: true, offset: [0, 2], maxWidth: 268, minWidth: 220 }
       );
 
-      m.on('popupopen', function () { setActive(i, true); m.closeTooltip(); });
+      m.on('popupopen', function (e) {
+        setActive(i, true); m.closeTooltip();
+        // The map library stops click propagation inside a popup, so the document-level listener
+        // in analytics.js never sees this link. It is reported from here instead, once per popup.
+        var node = e.popup && e.popup.getElement();
+        var link = node && node.querySelector('.pop-wa');
+        if (link && !link.getAttribute('data-tracked')) {
+          link.setAttribute('data-tracked', '1');
+          link.addEventListener('click', function () {
+            if (window.trackIntent) window.trackIntent('messaging', { event_category: 'engagement', event_label: 'oficina', office: name });
+          });
+        }
+      });
       m.on('popupclose', function () { setActive(i, false); });
       markers.push(m);
       btn.dataset.idx = i;
@@ -1303,9 +1474,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       "telephone": "+5491128800820",
       "priceRange": "$",
       "knowsAbout": [
-        "Seguro automotor",
+        "Seguro de auto",
+        "Seguro de moto",
         "Seguro de hogar",
-        "Seguro de vida y salud",
+        "Seguro de vida",
+        "Seguro de salud",
+        "Seguro de comercio",
         "Seguros para empresas y pymes",
         "Seguro agropecuario",
         "ART - Riesgos del trabajo"
@@ -1363,7 +1537,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           "@type": "Offer",
           "itemOffered": {
             "@type": "Service",
-            "name": "Seguro automotor"
+            "name": "Seguro de auto",
+            "url": "https://clientes.adbseguros.com.ar/cotizar",
+            "description": "Cotización online, sin cargo y sin compromiso. La propuesta llega por mail."
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Seguro de moto",
+            "url": "https://clientes.adbseguros.com.ar/cotizar",
+            "description": "Cotización online, sin cargo y sin compromiso. La propuesta llega por mail."
           }
         },
         {
@@ -1377,7 +1562,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           "@type": "Offer",
           "itemOffered": {
             "@type": "Service",
-            "name": "Seguro de vida y salud"
+            "name": "Seguro de vida"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Seguro de salud"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Seguro de comercio"
           }
         },
         {
@@ -1467,7 +1666,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       "@type": "WebPage",
       "@id": "https://adbseguros.com.ar/#webpage",
       "url": "https://adbseguros.com.ar/",
-      "name": "ADB | Broker de Seguros — Seguros en toda la Argentina",
+      "name": "Cotizá tu seguro de auto o moto online | ADB Broker de Seguros",
       "isPartOf": {
         "@id": "https://adbseguros.com.ar/#website"
       },
