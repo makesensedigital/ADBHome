@@ -180,7 +180,10 @@
         productAnalytics: true,       // §2 — GA4
         sessionRecording: true,       // §2 — Clarity replays the screen and builds heatmaps
         firstPartyCookies: true,      // §2 — named there: _ga, _clck, _clsk
-        advertisingOrRemarketing: false, // §2 — "ni publicidad, ni remarketing, ni perfilado".
+        thirdPartyCookies: true,      // §2 — set by Clarity on clarity.ms and bing.com, named there
+        vendorOwnUse: ["Microsoft"],  // §2 and §5 — an independent controller under the Clarity
+                                      // terms §4.4(c): it may profile users for advertising.
+        advertisingOrRemarketing: false, // §2 — BY ADB. What Microsoft does is the line above.
                                          // GOOGLE SIGNALS COUNTS. Enabling it makes §2 false.
         crossSiteAudienceSharing: false,
         collectsFormInput: false,     // §2 leans on this: the site presents no form at all, so a
@@ -262,7 +265,13 @@
       //
       // ARCHITECTURAL LIMITATION, unchanged and now expensive: this site CANNOT produce auditable
       // proof of consent. The day a choice is offered, it needs an external receiver.
+      // REAFFIRMED 2026-12-26 by Juan Torresel ("d9 - A"), knowing what the first decision did not:
+      // Clarity also sets third-party cookies, Microsoft is an independent controller that may
+      // profile users for advertising, and the Clarity terms bar its use "in connection with content
+      // which may contain sensitive user materials, such as [...] financial services". privacy.html
+      // now states the first two. Whether the third reaches this page is unverified: for counsel.
       revisitWhen:
+        "counsel reads the Clarity terms as barring its use here, " +
         "any advertising, remarketing or audience-sharing tag is added to the container — " +
         "Google Signals counts — a conversion control begins collecting health or other " +
         "special-category data through a form rather than through messaging, Clarity masking is " +
@@ -322,7 +331,7 @@
     // TO ONE OF THOSE THREE FILES — check-config fails when they disagree, and it is the only
     // thing between a returning visitor and a cached script running against new markup.
     // The styles are still inline in each document (debt D2), so they need no version.
-    assetVersion: 2,
+    assetVersion: 3,
 
     // -------------------------------------------------------------------- where each control lives
     //
