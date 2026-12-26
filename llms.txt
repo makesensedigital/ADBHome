@@ -69,12 +69,15 @@ Horario de atención: Lunes a viernes de 8 a 17 h · Sábados de 9 a 12:30 h.
 ## Enlaces
 
 - [Sitio institucional](https://adbseguros.com.ar/): ADB | Broker de Seguros
+- [Seguro de auto](https://adbseguros.com.ar/seguros/auto/): qué cubre cada tipo de seguro, qué datos hacen falta y preguntas frecuentes
+- [Seguro de moto](https://adbseguros.com.ar/seguros/moto/): el seguro obligatorio, las coberturas opcionales y preguntas frecuentes
 - [Cotizá tu seguro de auto o moto](https://clientes.adbseguros.com.ar/cotizar): cotizador online; la cotización llega por mail
 - [Política de privacidad](https://adbseguros.com.ar/privacy.html): qué recoge el sitio institucional
 - [Superintendencia de Seguros de la Nación](https://www.argentina.gob.ar/ssn): organismo de control (Matrícula nº 1877)
 
 ## Nota legal
 
-ADB | Broker de Seguros está inscripto en el Registro de Sociedades de Productores
+ADB Broker Sociedad de Productores Asesores de Seguros S.A., con casa central en
+Av. Moreno 336, Tres Arroyos, está inscripta en el Registro de Sociedades de Productores
 Asesores de Seguros de la Superintendencia de Seguros de la Nación bajo la Matrícula
 nº 1877. Departamento de Orientación y Asistencia al Asegurado (DOAA): 0800-666-8400.
