@@ -68,7 +68,10 @@
   window.trackIntent = function trackIntent(name, params) {
     if (!name) return;
     var safe = /_intent$/.test(name) ? name : name + "_intent";
-    window.dataLayer.push(merge({ event: safe, outcome_confirmed: false }, base(), params));
+    // `office` is pushed on every intent, undefined when there is none. The container remembers a
+    // key until something overwrites it, so without this a click made after choosing an office would
+    // be recorded against that office.
+    window.dataLayer.push(merge({ event: safe, outcome_confirmed: false, office: undefined }, base(), params));
   };
 
   // ---------------------------------------------------------------- declarative collection
