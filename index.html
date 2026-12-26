@@ -1295,10 +1295,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // the Malvinas "Falkland Islands", and Ley 22.963 art. 1 requires any published map of the
     // country to follow the official cartography. {-y} because the service is TMS, not XYZ.
     // https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion
-    L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{-y}.png', {
+    var tiles = L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{-y}.png', {
       maxZoom: 18,
       attribution: '<a href="https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion">Instituto Geográfico Nacional</a>'
-    }).addTo(map);
+    });
+    // The tiles are requested when the map is about to be seen, not on load: they are PNG (the
+    // service offers nothing lighter) and most visits never scroll this far. The points and the
+    // list do not wait for them.
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        near.disconnect();
+        tiles.addTo(map);
+      }, { rootMargin: '400px 0px' });
+      near.observe(el);
+    } else {
+      tiles.addTo(map);
+    }
 
     var markers = [], pts = [];
 
