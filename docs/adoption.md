@@ -411,7 +411,13 @@ invent either of them:
 
 Six findings, bucketed as `check-config|(repository)`, deliberately **absent from the baseline**.
 Recording them would be writing down that somebody checked when nobody did, which is the one thing
-an attestation cannot survive. The gate stays red on exactly those six until the values arrive.
+an attestation cannot survive.
+
+**Five were closed on 2026-12-28.** `measurementDestination` was read from the published container
+(version 3), and the owner reported the search property, how it is verified, its owner and the
+submitted sitemap. **`eventsObserved` stays false and the gate stays red on it.** Both events were
+watched leaving the live site, but nobody has seen one arrive in the property, and the owner closed
+the matter without that check: "cierra esto sin confirmar".
 
 ### The numeric floors
 

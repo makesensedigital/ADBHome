@@ -8,7 +8,7 @@
 
   "//lowered": "check-markup on (repository) 1→0. A CHECK THAT IMPROVED, not a fix. v4's check-markup reads inline <style>, and the minimum interactive target size was declared in this site's inline CSS all along — the finding was a false positive produced by reading only .css files, of which this site has none. The entry is removed rather than zeroed so it cannot be spent later.",
 
-  "//owing": "check-config on (repository) is deliberately ABSENT while six findings sit there: measurementDestination, eventsObserved, and four discoverability fields. They are launch conditions v4 introduced and they are attestations — facts about a tag container and a search property that nobody in this repository can observe. Recording them would be writing down that somebody checked when nobody did, which is the one thing an attestation cannot survive. The gate stays red on exactly those six until the values arrive.",
+  "//owing": "check-config on (repository) is deliberately ABSENT while one finding sits there: eventsObserved. The v4 sync left six; the other five were filled in on 2026-12-28 from the published container and the owner's report on the search property. The events were watched leaving the live site, but nobody has seen one arrive, and the owner closed it without that check. Recording it here would be writing down that somebody checked when nobody did, which is the one thing an attestation cannot survive. The gate stays red on it until somebody looks.",
 
   "recorded": {
     "check-config|config.js": 1,
