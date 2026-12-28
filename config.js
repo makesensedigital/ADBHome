@@ -153,14 +153,15 @@
     // `receiver.originRestricted` below: a fact somebody checked, recorded where the gate can read
     // it (§26).
     //
-    // EMPTY RATHER THAN GUESSED, and the two are not the same declaration. The container is
-    // configured by another team (see `analytics.configuredBy`), and this repository cannot read
-    // which property it dispatches to. Writing a plausible identifier here would produce exactly
-    // the stale copy the analytics block above refuses to keep — and it would be an attestation
-    // nobody made. Left empty, `check-config.mjs` fails with the specific remediation, which is the
-    // correct state for a launch condition that has not been met. Whoever holds container access
-    // supplies both values.
-    measurementDestination: "",
+    // RECORDED 2026-12-28. The published container (version 3) names this property, and the two
+    // events in `analytics.events` were watched LEAVING the live site with their label and office,
+    // and not leaving from localhost. Read from the public container and a browser, not mirrored
+    // from a brief. Property 549788043.
+    //
+    // `eventsObserved` STAYS FALSE, and that is not an oversight: leaving is not arriving. Nobody
+    // has looked at the property's live view, and the owner closed the matter without doing so
+    // ("cierra esto sin confirmar", 2026-12-28). Set it once somebody has seen one arrive.
+    measurementDestination: "G-BCLCT06GR7",
     eventsObserved: false,
 
     // -------------------------------------------------------------------- discoverability
@@ -178,14 +179,13 @@
     // unlisted one are indistinguishable from inside this repository, which is the whole reason
     // this block exists (§26).
     //
-    // WHY `indexed` IS true AND THE REST IS EMPTY. `true` is not a guess: the served robots.txt
-    // invites crawling, sitemap.xml is generated and published, and the commit history carries
-    // deliberate SEO and AI-discovery work. The intent to be found is already declared in the files
-    // a crawler reads, so recording it here only makes the existing declaration legible.
+    // WHY `indexed` IS true. It is not a guess: the served robots.txt invites crawling, sitemap.xml
+    // is generated and published, and the commit history carries deliberate SEO and AI-discovery
+    // work. The intent to be found is already declared in the files a crawler reads.
     //
-    // The three fields below are a different kind of claim — they assert that a verified property
-    // EXISTS and that a sitemap was SUBMITTED in it, which are facts about a Google account this
-    // repository cannot see. They are left empty on purpose. Note what `indexed: false` would cost
+    // The other fields are a different kind of claim — they assert that a verified property EXISTS
+    // and that a sitemap was SUBMITTED in it, which are facts about a Google account this
+    // repository cannot see. Reported by the owner on 2026-12-28. Note what `indexed: false` would cost
     // if it were used as a placeholder: `build-derived.mjs` writes `Disallow: /` into robots.txt,
     // which would de-index a site that has been in production since 2026-07-20. A guess in this
     // field is not a smaller error than a guess anywhere else on this page.
@@ -196,13 +196,13 @@
         "sitemap, invites crawling in robots.txt and ships a machine-readable summary in llms.txt. " +
         "This states the intent that those files already declare; it does not assert that the site " +
         "is in fact indexed, which is what the verified property below is for.",
-      searchProperty: "",
-      verifiedBy: "",
-      owner: "",
+      searchProperty: "https://adbseguros.com.ar/ (URL prefix)",
+      verifiedBy: "DNS record at the domain name provider; held by the owner's Google account",
+      owner: "Juan Torresel",
       // True once the sitemap has been submitted in that property — the submission, not the file
       // being generated. Verifying the property is a domain operation, so it is a human's to do
       // (§22); what belongs here is the record that it was done.
-      sitemapSubmitted: false,
+      sitemapSubmitted: true,
     },
 
     // -------------------------------------------------------------------- analytics
@@ -395,7 +395,7 @@
     // TO ONE OF THOSE THREE FILES — check-config fails when they disagree, and it is the only
     // thing between a returning visitor and a cached script running against new markup.
     // styles.css carries the same ?v= since 2026-12-26: bump on a change to it too.
-    assetVersion: 6,
+    assetVersion: 7,
 
     // -------------------------------------------------------------------- where each control lives
     //
