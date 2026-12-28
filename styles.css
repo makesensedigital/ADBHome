@@ -597,6 +597,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-o
 .theme-toggle, .menu-btn, .social a { min-width: var(--tap-min); min-height: var(--tap-min); }
 .menu-btn { align-items: center; justify-content: center; }
 .wa-float { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+/* At the end of the page the floating control would sit on the last footer row, over the privacy
+   and data-deletion links. The footer ends one control higher so both can be pressed. */
+footer { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 560px) { .wa-float { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
 
 /* ============ PRODUCT PAGES (/seguros/) ============ */
