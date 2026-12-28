@@ -1,45 +1,60 @@
 # robots.txt — ADB | Broker de Seguros
 # https://adbseguros.com.ar
 
+# /scripts/fixtures/ is the template the gate tests itself with, not part of this site. The rule is in
+# every group because a crawler obeys only the group that names it.
 User-agent: *
 Allow: /
+Disallow: /scripts/fixtures/
 
 # --- Crawlers de IA / LLM (permitidos: queremos que las herramientas de IA
 #     conozcan la información de ADB) ---
 User-agent: GPTBot
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /scripts/fixtures/
 
 User-agent: CCBot
 Allow: /
+Disallow: /scripts/fixtures/
 
 Sitemap: https://adbseguros.com.ar/sitemap.xml

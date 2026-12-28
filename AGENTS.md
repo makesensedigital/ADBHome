@@ -1,10 +1,10 @@
 <!-- handbook-sync:
 projects: 26, 22
 source_hash:
-  26: 3c0b9ef48afd4b45
+  26: 48c97351a7781819
   22: 044d89d4f03ee9cf
 -->
-<!-- Generated from the Platform Engineering Handbook, Section 26. Do not edit by hand. -->
+<!-- Generated from the Platform Engineering Handbook, Section 26 (Static Conversion Sites). Do not edit by hand. -->
 <!-- Drift between this file and handbook.md is checked by scripts/check-rule-files.mjs in the
      handbook repository. If you disagree with a rule here, the handbook is where it changes. -->
 
@@ -14,16 +14,25 @@ The rules in force in **this** repository. Read this before the task.
 
 ## What this file is, and what it is not
 
-This is the condensed form of **Handbook §26**, the only section that governs this class of
+This is the condensed form of **Handbook §26 (Static Conversion Sites)**, the only section that governs this class of
 repository. It carries the **musts**. The **how** is in the files themselves — `config.js`,
 `facts.js`, `analytics.js` and `scripts/*.mjs` each explain their own mechanism in place, and
 `README.md` has the getting-started path.
 
 **Boundary — what this file deliberately does not cover.** Everything the handbook says about
 applications: the stack, authorization, the data layer, migrations, the HTTP contract, server
-logging, the five-stage quality gate. Those are suspended here by §26's own scope test, not
-omitted by accident. If you find yourself needing one of them, see *When this stops being a
-landing* below.
+logging, the five build-and-test stages of the quality gate. Those are suspended here by §26 (Static
+Conversion Sites)'s own scope test, not omitted by accident. If you find yourself needing one of
+them, see *When this stops being a landing* below.
+
+**One part of §20 (Toolchain, Code Quality and Dependency Management) is NOT suspended, and it is
+the part that looks least applicable here: the dependency and update policy.** This repository has
+no application dependencies and it does have a dependency tree — the actions the gate runs, two of
+which hold write permission on the publication origin, and the tools it fetches by pinned version.
+`.github/dependabot.yml` proposes their updates and never merges them. **The scaffold this site was built from is dragged rather than watched** — an update mechanism follows a repository's own pipeline, and a scaffold's is content rather than a pipeline, so the rule there is that an action the scaffold and its home repository both use is never pinned lower in the scaffold. Read a major before taking
+it: one of these actions changed dotfile handling at a major boundary, and `.nojekyll` is a dotfile
+this site stages deliberately, so an upgrade taken at face value removes a published file with a
+green build.
 
 Where this file and the handbook disagree, **the handbook is right and this is a defect.**
 
@@ -49,6 +58,16 @@ ask-before-acting list, the spec-driven lifecycle, and the agent execution postu
 - **A static site has the same requirements as any other, with nowhere to put them.** Every
   control moves to the edge, moves to the delivery gate, or is **declared absent**. Never left
   implied — an absent control looks exactly like a site that did not need one.
+- **The declaration is `config.controls`**, one key per row of §26 (Static Conversion Sites)'s
+  control-placement table, and `check-config.mjs` reads it: a missing row, a key that is not a row,
+  a placement outside `edge` / `gate` / `provider` / `document` / `absent`, or an `absent` with no
+  reason all fail the gate. The reason is stated as a **capability** — what the host, the receiver
+  or the architecture cannot do — never as an intention. Six rows ship answered because they have
+  one right answer here; the four left open are the ones the hosting decision settles.
+- **A file that does nothing reads as a control.** `_headers` committed to a repository whose host
+  serves no custom headers is inert, and from in here it looks exactly like the headers being in
+  force. The gate compares both directions: a row claiming the edge with no file, and a file with
+  no row claiming it.
 - **Hosting is a security decision taken before the first line of markup.** A host that cannot
   issue a real redirect cannot implement canonical identity; one without response headers has no
   protection against framing at all. If this site replaces one whose URLs are indexed, the host
@@ -96,6 +115,10 @@ ask-before-acting list, the spec-driven lifecycle, and the agent execution postu
   **intent**, is named as one, and is never the primary conversion.
 - **The measurement contract is written before the code that emits it**, and instrumentation is a
   launch condition — measurement cannot be reconstructed backwards.
+- **A container is not a measurement.** `config.tagContainerId` delivers events; it does not record
+  them. Name the property that receives them in `config.measurementDestination`, and set
+  `eventsObserved` only once one has been seen arriving there. A container wired to no destination
+  passes every check in this repository and records nothing.
 - Known bias is recorded beside the number. Traffic arriving through an embedded browser has
   partitioned storage, so returning-visitor and attribution figures are wrong in a known
   direction.
@@ -113,6 +136,13 @@ ask-before-acting list, the spec-driven lifecycle, and the agent execution postu
   the browser or exists only inside an image. One top-level heading, ordered structure. **A page
   is a search result** — an offering that must be found on its own terms needs its own URL, which
   implies redirects and therefore belongs with the hosting decision.
+- **Indexable is not indexed.** Everything above is verifiable here, and none of it says the site
+  was ever found. So either `config.discoverability.indexed` is true — a verified search property
+  with the sitemap submitted, before publication, because coverage history starts at verification —
+  or it is false, with an owner and a reason, and the generated `robots.txt` says so. An
+  unregistered site and a deliberately unlisted one are indistinguishable from inside this
+  repository, which is why the decision is written rather than implied. Coverage is read on the
+  review cadence; de-indexing a removed page needs that property.
 - **Consent is an explicit recorded decision** naming the jurisdiction, the owner, and **the
   condition that would change the answer**. A privacy statement is required in every case. This
   architecture **cannot produce auditable proof of consent** — the record lives in the visitor's
@@ -145,6 +175,13 @@ happened.
 - Never weaken a threshold to make a run green. A loosened floor reads exactly like a considered
   one. If a threshold is genuinely wrong, change it deliberately and record what moved and why in
   the same commit.
+- **A floor this site has not reached is CARRIED, never lowered.** `ratchet-measures.mjs --init`
+  records it in `.gate-measures.json`; the floors in `lighthouserc.json` stay exactly as published
+  and become the target. Three properties are not optional: only what is below its floor is carried
+  (a metric already meeting one is held to the floor, which is stricter); the comparison has a
+  tolerance recorded beside the number, because a measurement is not a count and a zero-tolerance
+  comparison reddens the gate on runner variance alone; and reaching the floor is one-way — the
+  metric leaves the record on the next `--update` and does not come back.
 
 ---
 
@@ -170,4 +207,4 @@ happened.
 
 The moment a session, a role, a database or an endpoint of this repository's own is needed, the
 scope test fails and this is an application. **Say so and stop** — the rest of the handbook
-governs it, and stretching this section over it is the failure §26 was written to prevent.
+governs it, and stretching this section over it is the failure §26 (Static Conversion Sites) was written to prevent.
