@@ -14,6 +14,34 @@
 // control's served `href` is the quoter itself.
 
 (function () {
+  // ---------------------------------------------------------------- theme and menu
+  // Before the configuration check on purpose: neither needs config.js. A page without the
+  // controls (privacy.html, 404.html) skips this.
+  var root = document.documentElement;
+  var toggle = document.getElementById("themeToggle");
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var current = root.getAttribute("data-theme");
+      if (!current) current = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+    });
+  }
+
+  var menuBtn = document.getElementById("menuBtn");
+  var links = document.getElementById("navlinks");
+  if (menuBtn && links) {
+    menuBtn.addEventListener("click", function () {
+      var open = links.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    links.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        links.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
   var config = window.SITE_CONFIG;
   if (!config) {
     console.error("site: config.js did not load — conversion controls keep their fallback destinations.");

@@ -394,8 +394,8 @@
     // loaded by the three documents with `?v=`. BUMP IT, AND EVERY `?v=` WITH IT, ON ANY CHANGE
     // TO ONE OF THOSE THREE FILES — check-config fails when they disagree, and it is the only
     // thing between a returning visitor and a cached script running against new markup.
-    // The styles are still inline in each document (debt D2), so they need no version.
-    assetVersion: 5,
+    // styles.css carries the same ?v= since 2026-12-26: bump on a change to it too.
+    assetVersion: 6,
 
     // -------------------------------------------------------------------- where each control lives
     //
