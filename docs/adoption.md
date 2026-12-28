@@ -419,6 +419,14 @@ submitted sitemap. **`eventsObserved` stays false and the gate stays red on it.*
 watched leaving the live site, but nobody has seen one arrive in the property, and the owner closed
 the matter without that check: "cierra esto sin confirmar".
 
+**This departs from a decision of 2026-09-22, which had never been published.** That day the owner
+declined adding a check that re-reads the container, and the value was to stay empty as a result: an
+empty field fails loudly, while a filled one that nothing guards goes stale in silence. The note sat
+unsaved in one checkout and was found only after the value was published. The half about the gate
+stands: no check was added. The cost is the one that note named: if somebody repoints the container,
+nothing here reports it. To re-read it by hand:
+`curl 'https://www.googletagmanager.com/gtm.js?id=GTM-M67M4S9B'`.
+
 ### The numeric floors
 
 `lighthouserc.json` is untouched and every floor stands.
