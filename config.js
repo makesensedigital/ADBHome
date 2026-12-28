@@ -125,6 +125,9 @@
       campaign: { utm_source: "home", utm_medium: "web", utm_campaign: "cotizador" },
       privacyUrl: "https://clientes.adbseguros.com.ar/cotizar/privacidad",
       termsUrl: "https://clientes.adbseguros.com.ar/cotizar/terminos",
+      // Where a person asks for the data they left IN THE QUOTER to be deleted (issue #15). It does
+      // not reach WhatsApp, the offices or a policy, so no link to it may promise more than that.
+      deletionUrl: "https://clientes.adbseguros.com.ar/cotizar/mis-datos",
     },
 
     // -------------------------------------------------------------------- measurement
@@ -395,7 +398,7 @@
     // TO ONE OF THOSE THREE FILES — check-config fails when they disagree, and it is the only
     // thing between a returning visitor and a cached script running against new markup.
     // styles.css carries the same ?v= since 2026-12-26: bump on a change to it too.
-    assetVersion: 7,
+    assetVersion: 8,
 
     // -------------------------------------------------------------------- where each control lives
     //
