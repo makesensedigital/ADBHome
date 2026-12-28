@@ -398,7 +398,7 @@
     // TO ONE OF THOSE THREE FILES — check-config fails when they disagree, and it is the only
     // thing between a returning visitor and a cached script running against new markup.
     // styles.css carries the same ?v= since 2026-12-26: bump on a change to it too.
-    assetVersion: 8,
+    assetVersion: 9,
 
     // -------------------------------------------------------------------- where each control lives
     //
