@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Indexability and the mobile render rules — Handbook §26. Node stdlib only.
+// Indexability and the mobile render rules — Handbook §26 (Static Conversion Sites). Node stdlib only.
 //
 //   node scripts/check-markup.mjs [--root .]
 //
@@ -54,7 +54,7 @@ for (const file of html) {
     // A canonical is required on every indexable page. The social set is required only once the
     // page declares ANY of it: a privacy page with no card is a choice, and a page with a title
     // and no image is a broken card. Demanding the full set everywhere would be a check firing on
-    // correct input, which teaches people to route around it (§20).
+    // correct input, which teaches people to route around it (§20 — Toolchain, Code Quality and Dependency Management).
     const declaresSocial = /<meta\s+property="og:/i.test(text);
     const required = [["canonical", /<link\s+rel="canonical"\s+href="([^"]+)"/i]];
     if (declaresSocial) {
@@ -84,11 +84,14 @@ for (const file of html) {
     // The text a visitor needs in order to convert must be SERVED. Generated in the browser it
     // costs deferred rendering for search and everything for generative retrieval, whose crawlers
     // largely do not execute script.
-    // LOCAL DIVERGENCE FROM THE TEMPLATE — ADB, 2026-08-11. Reported upstream as friction.
+    // LOCAL DIVERGENCE FROM THE TEMPLATE - ADB, 2026-08-11, carried forward to v4.0.0 on
+    // 2026-08-13. Reported upstream as friction; still not upstream at v4.0.0, so it is re-applied
+    // rather than dropped. Note that v4's own change to this file is elsewhere - it taught the four
+    // render rules below to read inline <style>, which is a different measurement from this one.
     //
     // Two corrections, both found by running this against a real page rather than by reading it.
     //
-    // 1. `<body>` IS AN OPTIONAL TAG in HTML, and this document omits it — which is valid, and
+    // 1. `<body>` IS AN OPTIONAL TAG in HTML, and a document may omit it - which is valid, and
     //    which every browser and crawler handles by inserting the element itself. Upstream slices
     //    from `indexOf("<body")` without checking for -1, so on a document with no literal tag the
     //    slice becomes `text.slice(-1)`: one character, which strips to zero. The check then
@@ -98,12 +101,15 @@ for (const file of html) {
     //    on the single most confident possible input.
     //
     // 2. `<style>` CONTENT IS NOT PROSE. Once the fallback measures the whole document, an inline
-    //    stylesheet would be counted as served text and would pass the floor on its own — turning
+    //    stylesheet would be counted as served text and would pass the floor on its own - turning
     //    a real check into one that cannot fail. Scripts were already stripped for exactly this
     //    reason; styles were not, because the template keeps its CSS in a separate file.
     //
     // Neither changes the threshold or what the rule requires. Both make the number mean what the
     // message says it means.
+    //
+    // THE TRIGGER TO DROP THIS: an upstream release that handles the optional tag and strips
+    // <style> here. At that point delete this block and take the template's file byte-for-byte.
     const bodyAt = text.indexOf("<body");
     const body = bodyAt === -1 ? text : text.slice(bodyAt);
     const withoutScripts = body
@@ -140,18 +146,18 @@ for (const file of html) {
   }
 
   // Accessibility floors the automated pass would also catch, checked here because they are cheap
-  // and because the message can name the section (§6c).
+  // and because the message can name the section (§6c — Visual Consistency Rules).
   // The skip link specifically — matched on an anchor carrying the class, not on any link to
   // #main. A page whose logo links to #main has no skip link, and the looser test passed it.
   if (!/<a\b[^>]*class="[^"]*\bskip-link\b[^"]*"[^>]*href="#/.test(text)) {
     r.fail(
       `${rel} — no skip link`,
       "add an anchor with class=\"skip-link\" targeting the main landmark, as the first focusable element; without it a keyboard user tabs the whole navigation on every page",
-      "§6c",
+      "§6c (Visual Consistency Rules)",
     );
   }
   for (const m of text.matchAll(/<img\b(?![^>]*\balt=)[^>]*>/gi)) {
-    r.fail(`${rel} — an <img> has no alt attribute`, "add alt text, or alt=\"\" if the image is decorative", "§6c");
+    r.fail(`${rel} — an <img> has no alt attribute`, "add alt text, or alt=\"\" if the image is decorative", "§6c (Visual Consistency Rules)");
     break;
   }
   for (const m of text.matchAll(/<img\b(?![^>]*\bwidth=)[^>]*>/gi)) {
@@ -163,14 +169,35 @@ for (const file of html) {
   }
   for (const m of text.matchAll(/<button\b[^>]*aria-controls=[^>]*>/gi)) {
     if (!/aria-expanded=/.test(m[0])) {
-      r.fail(`${rel} — a disclosure button has aria-controls but no aria-expanded`, "add aria-expanded and keep it in sync", "§6c");
+      r.fail(`${rel} — a disclosure button has aria-controls but no aria-expanded`, "add aria-expanded and keep it in sync", "§6c (Visual Consistency Rules)");
     }
   }
 }
 
 // ---------------------------------------------------------------- the four render rules
-const styles = (await Promise.all(css.map(read))).join("\n");
-const styleNames = css.map((f) => relative(ROOT, f).replace(/\\/g, "/")).join(", ") || "(no stylesheet)";
+// The four rules below are string matches over CSS, and they do not care where the CSS came from —
+// so they have to read INLINE styles as well as stylesheets. A site whose CSS lives entirely in a
+// <style> block is not an exotic case: it is close to the DEFAULT shape of the thing §26 (Static Conversion Sites) governs,
+// because it is what one person building one page quickly produces. Reading only `.css` files there
+// means three of the four rules run against an empty string and report nothing, and a check that
+// silently covers nothing reads exactly like a check that passed — the §20 (Toolchain, Code Quality and Dependency Management) failure mode arriving
+// from the quiet side. Found on the first real adoption: 660 lines of inline CSS, a
+// `min-height: 100vh` on `body` that rule 1 exists to catch, and a green result.
+const sources = [];
+for (const file of css) {
+  sources.push({ name: relative(ROOT, file).replace(/\\/g, "/"), css: await read(file) });
+}
+for (const file of html) {
+  const rel = relative(ROOT, file).replace(/\\/g, "/");
+  for (const m of (await read(file)).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    // Named as inline, so a finding points at the file somebody has to open rather than at a
+    // stylesheet that does not exist.
+    sources.push({ name: `${rel} (inline <style>)`, css: m[1] });
+  }
+}
+
+const styles = sources.map((s) => s.css).join("\n");
+const styleNames = sources.map((s) => s.name).join(", ") || "(no stylesheet)";
 
 // 1 — viewport units that survive retracting browser chrome.
 const badVh = [...styles.matchAll(/(?:min-height|height)\s*:\s*\d+vh\b/g)];
